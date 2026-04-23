@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Trading Test Case Calculator</title>
+  <style>
+    :root {
+      --bg: #0a0e1a; --surface: #111827; --border: #1e293b;
+      --text: #e2e8f0; --muted: #64748b; --accent: #38bdf8;
+      --green: #22c55e; --red: #ef4444; --purple: #a855f7;
+      --yellow: #eab308; --calc: #fbbf24; --input: #93c5fd;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Courier New', monospace; background: var(--bg); color: var(--text); padding: 20px; font-size: 12px; }
+    h1 { color: var(--accent); font-size: 18px; margin-bottom: 6px; }
+    .subtitle { color: var(--muted); font-size: 11px; margin-bottom: 6px; }
+    .legend { display: flex; gap: 16px; font-size: 11px; margin-bottom: 24px; flex-wrap: wrap; }
+    .legend span { padding: 2px 8px; border-radius: 3px; }
+    h2 { color: var(--accent); font-size: 13px; margin-top: 36px; margin-bottom: 8px;
+         padding: 6px 12px; background: var(--surface); border-left: 3px solid var(--accent); }
+    h3 { color: #94a3b8; font-size: 11px; margin-top: 16px; margin-bottom: 6px; text-transform: uppercase; letter-spacing: 1px; }
+    .table-wrap { overflow-x: auto; margin-bottom: 8px; }
+    table { border-collapse: collapse; white-space: nowrap; }
+    th { background: var(--surface); color: var(--accent); padding: 5px 8px; border: 1px solid var(--border);
+         text-align: center; font-size: 10px; position: sticky; top: 0; z-index: 1; }
+    td { padding: 3px 5px; border: 1px solid var(--border); text-align: right; vertical-align: middle; }
+    td.l { text-align: left; }
+    td.id { color: var(--muted); font-size: 10px; text-align: left; }
+    td.calc { color: var(--calc); }
+    td.notes { color: var(--muted); text-align: left; font-size: 10px; max-width: 240px; white-space: normal; word-break: break-word; }
+    td.dir-long { color: var(--green); font-weight: bold; }
+    td.dir-short { color: var(--red); font-weight: bold; }
+    .WIN { color: var(--green); font-weight: bold; }
+    .LOSS { color: var(--red); font-weight: bold; }
+    .LIQUIDATED { color: var(--purple); font-weight: bold; }
+    .BREAKEVEN { color: var(--yellow); font-weight: bold; }
+    .pos { color: var(--green); }
+    .neg { color: var(--red); }
+    input[type="number"] {
+      background: #1e293b; color: var(--input); border: 1px solid #334155;
+      padding: 2px 4px; width: 78px; text-align: right;
+      font-family: 'Courier New', monospace; font-size: 12px; outline: none;
+    }
+    input[type="number"]:focus { border-color: var(--accent); background: #1a2744; }
+    select {
+      background: #1e293b; color: var(--input); border: 1px solid #334155;
+      padding: 2px 4px; font-family: 'Courier New', monospace; font-size: 12px; outline: none;
+    }
+  </style>
+</head>
+<body>
+
+<h1>Leverage — Trading Test Case Calculator</h1>
+<div class="subtitle">Edit <span style="color:var(--input)">blue input cells</span> → <span style="color:var(--calc)">yellow derived cells</span> auto-update instantly. * = calculated</div>
+<div class="legend">
+  <span style="color:var(--green)">■ WIN</span>
+  <span style="color:var(--red)">■ LOSS</span>
+  <span style="color:var(--purple)">■ LIQUIDATED</span>
+  <span style="color:var(--yellow)">■ BREAK EVEN</span>
+  <span style="color:var(--calc)">■ Calculated field</span>
+  <span style="color:var(--input)">■ Editable input</span>
+</div>
+
+<div id="app"></div>
+
+<script>
+// ─────────────────────────────────────────────────────────
+// FORMULA ENGINE
+// ─────────────────────────────────────────────────────────
+const FEE = 0.0005;
+
+const f2  = n => (isNaN(+n) || n === null) ? '—' : (+n).toFixed(2);
+const f4  = n => (isNaN(+n) || n === null) ? '—' : (+n).toFixed(4);
+const f6  = n => (isNaN(+n) || n === null) ? '—' : (+n).toFixed(6);
+const fL  = n => (isNaN(+n) || n === null) ? '—' : (+n).toFixed(6).replace(/\.?0+$/, '') + 'x';
+const fP  = n => (isNaN(+n) || n === null) ? '—' : (+n).toFixed(2) + '%';
+const sgn = n => n > 0.001 ? 'pos' : (n < -0.001 ? 'neg' : '');
+const rc  = r => ({ WIN:'WIN', LOSS:'LOSS', LIQUIDATED:'LIQUIDATED', 'BREAK EVEN':'BREAKEVEN' }[r] || 'BREAKEVEN');
+
+function calcTrade(col, lev, entry, close, dir) {
+  const pos  = col * lev;
+  const tok  = pos / entry;
+  const fee  = pos * FEE;
+  const caf  = col - fee;
+  const liq  = dir === 'LONG'
+    ? (lev <= 1 ? 0 : entry * (1 - 1/lev))
+    : entry * (1 + 1/lev);
+  const pnl  = dir === 'LONG' ? tok*(close-entry) : tok*(entry-close);
+  const pct  = (pnl/col)*100;
+  const net  = caf + pnl;
+  let res;
+  if      (dir==='LONG'  && liq>0 && close<=liq) res='LIQUIDATED';
+  else if (dir==='SHORT' && close>=liq)           res='LIQUIDATED';
+  else if (Math.abs(pnl)<0.001)                   res='BREAK EVEN';
+  else if (pnl>0)                                 res='WIN';
+  else                                            res='LOSS';
+  return { pos, tok, fee, caf, liq, pnl, pct, net, res };
+}
+
+function calcCDP(col, posSize, entry, amount, dir) {
+  const liqB = dir==='LONG' ? entry*(1-col/posSize) : entry*(1+col/posSize);
+  const newC = col + amount;
+  const newL = posSize / newC;
+  const newQ = dir==='LONG' ? entry*(1-newC/posSize) : entry*(1+newC/posSize);
+  const dif  = newQ - liqB;
+  return { liqB, newC, newL, newQ, dif };
+}
+
+function calcCLP(col, posSize, entry, close, pct, keepLev, dir) {
+  const frac  = pct/100;
+  const sized = posSize * frac;
+  const sizer = posSize * (1-frac);
+  const pnl   = dir==='LONG' ? (sized/entry)*(close-entry) : (sized/entry)*(entry-close);
+  const pnlP  = (pnl/col)*100;
+  let retC, newC, newL;
+  if (pct===100) { retC=0; newC=col; newL=0; }
+  else if (keepLev) { retC=col*frac; newC=col-retC; newL=sizer/newC; }
+  else              { retC=0; newC=col; newL=sizer/newC; }
+  return { sized, sizer, retC, newC, newL, pnl, pnlP };
+}
+
+function calcLADJ(col, curLev, tgtLev, entry, dir) {
+  const curPos = col*curLev, tgtPos = col*tgtLev;
+  const delta  = tgtPos - curPos;
+  const act    = delta>0 ? 'INCREASE' : 'DECREASE';
+  const oldLiq = dir==='LONG' ? entry*(1-1/curLev) : entry*(1+1/curLev);
+  const newLiq = dir==='LONG' ? entry*(1-1/tgtLev) : entry*(1+1/tgtLev);
+  const dif    = newLiq - oldLiq;
+  return { curPos, tgtPos, delta, act, oldLiq, newLiq, dif };
+}
+
+// ─────────────────────────────────────────────────────────
+// DATA
+// ─────────────────────────────────────────────────────────
+// Trade rows: [id, token, dir, type, col, lev, entry, close, tp, sl, notes]
+const TRADE = [
+  ['MKT-ETH-L-001','ETH','LONG','MARKET',100,1,3500,3675,null,null,'1x lev, +5% move'],
+  ['MKT-ETH-L-002','ETH','LONG','MARKET',100,2,3500,3675,null,null,'2x lev, +5% move'],
+  ['MKT-ETH-L-003','ETH','LONG','MARKET',500,5,3500,3675,null,null,'5x lev, +5% move'],
+  ['MKT-ETH-L-004','ETH','LONG','MARKET',1000,10,3500,3675,null,null,'10x lev, +5% move'],
+  ['MKT-ETH-L-005','ETH','LONG','MARKET',200,25,3500,3570,null,null,'25x lev, +2% move'],
+  ['MKT-ETH-L-006','ETH','LONG','MARKET',100,50,3500,3535,null,null,'50x lev, +1% move'],
+  ['MKT-ETH-L-007','ETH','LONG','MARKET',100,100,3500,3517.5,null,null,'100x lev, +0.5% move'],
+  ['MKT-ETH-L-008','ETH','LONG','MARKET',500,5,3500,3325,null,null,'5x lev, -5% move (loss)'],
+  ['MKT-ETH-L-009','ETH','LONG','MARKET',1000,10,3500,3325,null,null,'10x lev, -5% move (loss)'],
+  ['MKT-ETH-L-010','ETH','LONG','MARKET',1000,10,3500,3220,null,null,'10x lev, -8% approaching liq'],
+  ['MKT-ETH-L-011','ETH','LONG','MARKET',500,10,3500,3150,null,null,'10x — AT LIQ PRICE'],
+  ['MKT-ETH-L-012','ETH','LONG','MARKET',500,25,3500,3360,null,null,'25x — AT LIQ PRICE'],
+  ['MKT-ETH-L-013','ETH','LONG','MARKET',500,50,3500,3430,null,null,'50x — AT LIQ PRICE'],
+  ['MKT-ETH-L-014','ETH','LONG','MARKET',500,100,3500,3465,null,null,'100x — AT LIQ PRICE'],
+  ['MKT-ETH-L-015','ETH','LONG','MARKET',50,5,3500,3850,null,null,'$50 collateral, 5x, +10%'],
+  ['MKT-ETH-L-016','ETH','LONG','MARKET',5000,5,3500,3850,null,null,'$5000 collateral, 5x, +10%'],
+  ['MKT-ETH-L-017','ETH','LONG','MARKET',10000,5,3500,3850,null,null,'$10000 collateral, 5x, +10%'],
+  ['MKT-ETH-S-001','ETH','SHORT','MARKET',100,1,3500,3325,null,null,'1x lev, +5% move (profit)'],
+  ['MKT-ETH-S-002','ETH','SHORT','MARKET',100,2,3500,3325,null,null,'2x lev, +5% move (profit)'],
+  ['MKT-ETH-S-003','ETH','SHORT','MARKET',500,5,3500,3325,null,null,'5x lev, +5% move (profit)'],
+  ['MKT-ETH-S-004','ETH','SHORT','MARKET',1000,10,3500,3325,null,null,'10x lev, +5% move (profit)'],
+  ['MKT-ETH-S-005','ETH','SHORT','MARKET',200,25,3500,3430,null,null,'25x lev, +2% move (profit)'],
+  ['MKT-ETH-S-006','ETH','SHORT','MARKET',100,50,3500,3465,null,null,'50x lev, +1% move (profit)'],
+  ['MKT-ETH-S-007','ETH','SHORT','MARKET',100,100,3500,3482.5,null,null,'100x lev, +0.5% move (profit)'],
+  ['MKT-ETH-S-008','ETH','SHORT','MARKET',500,5,3500,3675,null,null,'5x lev, -5% move (loss)'],
+  ['MKT-ETH-S-009','ETH','SHORT','MARKET',1000,10,3500,3675,null,null,'10x lev, -5% move (loss)'],
+  ['MKT-ETH-S-010','ETH','SHORT','MARKET',1000,10,3500,3780,null,null,'10x lev, -8% approaching liq'],
+  ['MKT-ETH-S-011','ETH','SHORT','MARKET',500,10,3500,3850,null,null,'10x — AT LIQ PRICE'],
+  ['MKT-ETH-S-012','ETH','SHORT','MARKET',500,25,3500,3640,null,null,'25x — AT LIQ PRICE'],
+  ['MKT-ETH-S-013','ETH','SHORT','MARKET',500,50,3500,3570,null,null,'50x — AT LIQ PRICE'],
+  ['MKT-ETH-S-014','ETH','SHORT','MARKET',500,100,3500,3535,null,null,'100x — AT LIQ PRICE'],
+  ['MKT-ETH-S-015','ETH','SHORT','MARKET',50,5,3500,3150,null,null,'$50 collateral, 5x, +10%'],
+  ['MKT-ETH-S-016','ETH','SHORT','MARKET',5000,5,3500,3150,null,null,'$5000 collateral, 5x, +10%'],
+  ['MKT-ETH-S-017','ETH','SHORT','MARKET',10000,5,3500,3150,null,null,'$10000 collateral, 5x, +10%'],
+];
+
+const LIMIT = [
+  ['LIM-ETH-L-001','ETH','LONG','LIMIT',100,1,3395,3564.75,null,null,'Limit -3%, 1x, +5% profit'],
+  ['LIM-ETH-L-002','ETH','LONG','LIMIT',500,5,3395,3564.75,null,null,'Limit -3%, 5x, +5% profit'],
+  ['LIM-ETH-L-003','ETH','LONG','LIMIT',1000,10,3395,3564.75,null,null,'Limit -3%, 10x, +5% profit'],
+  ['LIM-ETH-L-004','ETH','LONG','LIMIT',500,10,3395,3225.25,null,null,'Limit -3%, 10x, -5% loss'],
+  ['LIM-ETH-L-005','ETH','LONG','LIMIT',500,10,3395,3055.5,null,null,'Limit -3%, 10x, LIQUIDATED'],
+  ['LIM-ETH-S-001','ETH','SHORT','LIMIT',100,1,3605,3424.75,null,null,'Limit +3%, 1x, +5% profit'],
+  ['LIM-ETH-S-002','ETH','SHORT','LIMIT',500,5,3605,3424.75,null,null,'Limit +3%, 5x, +5% profit'],
+  ['LIM-ETH-S-003','ETH','SHORT','LIMIT',1000,10,3605,3424.75,null,null,'Limit +3%, 10x, +5% profit'],
+  ['LIM-ETH-S-004','ETH','SHORT','LIMIT',500,10,3605,3785.25,null,null,'Limit +3%, 10x, -5% loss'],
+  ['LIM-ETH-S-005','ETH','SHORT','LIMIT',500,10,3605,3965.5,null,null,'Limit +3%, 10x, LIQUIDATED'],
+];
+
+const STOP = [
+  ['STP-ETH-L-001','ETH','LONG','STOP',100,1,3570,3748.5,null,null,'Stop +2%, 1x, +5% profit'],
+  ['STP-ETH-L-002','ETH','LONG','STOP',500,5,3570,3748.5,null,null,'Stop +2%, 5x, +5% profit'],
+  ['STP-ETH-L-003','ETH','LONG','STOP',1000,10,3570,3748.5,null,null,'Stop +2%, 10x, +5% profit'],
+  ['STP-ETH-L-004','ETH','LONG','STOP',500,10,3570,3391.5,null,null,'Stop +2%, 10x, -5% loss'],
+  ['STP-ETH-L-005','ETH','LONG','STOP',500,10,3570,3213,null,null,'Stop +2%, 10x, LIQUIDATED'],
+  ['STP-ETH-S-001','ETH','SHORT','STOP',100,1,3430,3258.5,null,null,'Stop -2%, 1x, +5% profit'],
+  ['STP-ETH-S-002','ETH','SHORT','STOP',500,5,3430,3258.5,null,null,'Stop -2%, 5x, +5% profit'],
+  ['STP-ETH-S-003','ETH','SHORT','STOP',1000,10,3430,3258.5,null,null,'Stop -2%, 10x, +5% profit'],
+  ['STP-ETH-S-004','ETH','SHORT','STOP',500,10,3430,3601.5,null,null,'Stop -2%, 10x, -5% loss'],
+  ['STP-ETH-S-005','ETH','SHORT','STOP',500,10,3430,3773,null,null,'Stop -2%, 10x, LIQUIDATED'],
+];
+
+const TPSL = [
+  ['TPSL-ETH-L-001','ETH','LONG','MARKET',500,5,3500,3850,3850,3325,'TP hit at +10% | SL at -5%'],
+  ['TPSL-ETH-L-002','ETH','LONG','MARKET',500,10,3500,3675,3675,3395,'TP hit at +5% (10x) | SL at -3%'],
+  ['TPSL-ETH-L-003','ETH','LONG','MARKET',200,25,3500,3570,3570,3465,'TP hit at +2% (25x) | SL at -1%'],
+  ['TPSL-ETH-L-004','ETH','LONG','MARKET',500,5,3500,3325,3850,3325,'SL triggered at -5% | TP was +10%'],
+  ['TPSL-ETH-L-005','ETH','LONG','MARKET',500,10,3500,3325,3675,3325,'SL triggered at -5% (10x)'],
+  ['TPSL-ETH-L-006','ETH','LONG','MARKET',500,5,3500,3500,3850,3325,'Manual close at entry (BREAK EVEN)'],
+  ['TPSL-ETH-S-001','ETH','SHORT','MARKET',500,5,3500,3150,3150,3675,'TP hit at -10% | SL at +5%'],
+  ['TPSL-ETH-S-002','ETH','SHORT','MARKET',500,10,3500,3325,3325,3605,'TP hit at -5% (10x) | SL at +3%'],
+  ['TPSL-ETH-S-003','ETH','SHORT','MARKET',200,25,3500,3430,3430,3535,'TP hit at -2% (25x) | SL at +1%'],
+  ['TPSL-ETH-S-004','ETH','SHORT','MARKET',500,5,3500,3675,3150,3675,'SL triggered at +5% | TP was -10%'],
+  ['TPSL-ETH-S-005','ETH','SHORT','MARKET',500,10,3500,3675,3325,3675,'SL triggered at +5% (10x)'],
+  ['TPSL-ETH-S-006','ETH','SHORT','MARKET',500,5,3500,3500,3150,3675,'Manual close at entry (BREAK EVEN)'],
+];
+
+// CDP/CDW: [id, token, dir, col, lev, posSize, entry, amount, notes]
+const CDP = [
+  ['CDP-BTC-001','BTC','LONG',1000,10,10000,95000,200,'Deposit $200: 10x→8.3x, liq safer'],
+  ['CDP-BTC-002','BTC','LONG',1000,10,10000,95000,500,'Deposit $500: 10x→6.7x, large improvement'],
+  ['CDP-BTC-003','BTC','LONG',500,5,2500,95000,250,'Deposit $250: 5x→3.3x'],
+  ['CDP-BTC-004','BTC','SHORT',1000,10,10000,95000,200,'SHORT: deposit $200, liq moves farther above'],
+  ['CDP-BTC-005','BTC','SHORT',500,25,12500,95000,100,'25x SHORT: deposit → ~20x'],
+  ['CDP-BTC-006','BTC','LONG',200,50,10000,95000,300,'50x → ~20x by large deposit'],
+  ['CDP-ETH-001','ETH','LONG',500,10,5000,3500,250,'ETH: deposit $250, 10x→6.7x'],
+  ['CDP-ETH-002','ETH','SHORT',500,10,5000,3500,250,'ETH SHORT: deposit $250'],
+  ['CDP-WLD-001','WLD','LONG',100,10,1000,3.5,50,'WLD: deposit $50, 10x→6.7x'],
+  ['CDP-WLD-002','WLD','SHORT',100,10,1000,3.5,50,'WLD SHORT: deposit $50'],
+];
+
+const CDW = [
+  ['CDW-BTC-001','BTC','LONG',1000,10,10000,95000,100,'Withdraw $100: 10x→11.1x, riskier'],
+  ['CDW-BTC-002','BTC','LONG',1000,10,10000,95000,500,'Withdraw $500: 10x→20x DANGEROUS'],
+  ['CDW-BTC-003','BTC','SHORT',1000,10,10000,95000,200,'SHORT: withdraw $200, liq closer'],
+  ['CDW-BTC-004','BTC','LONG',500,5,2500,95000,400,'Withdraw 80%: near max limit'],
+  ['CDW-BTC-005','BTC','LONG',1000,5,5000,95000,900,'Withdraw 90%: test max withdraw validation'],
+  ['CDW-BTC-006','BTC','SHORT',500,20,10000,95000,100,'20x SHORT, small withdraw → ~25x'],
+  ['CDW-ETH-001','ETH','LONG',500,10,5000,3500,200,'ETH: withdraw $200, 10x→16.7x'],
+  ['CDW-ETH-002','ETH','SHORT',500,10,5000,3500,200,'ETH SHORT: withdraw $200'],
+  ['CDW-WLD-001','WLD','LONG',100,10,1000,3.5,30,'WLD: withdraw $30, 10x→14.3x'],
+  ['CDW-WLD-002','WLD','SHORT',100,10,1000,3.5,30,'WLD SHORT: withdraw $30'],
+];
+
+// CLP: [id, token, dir, col, lev, posSize, entry, close, closePct, keepLev, notes]
+const CLP = [
+  ['CLP-BTC-001','BTC','LONG',1000,10,10000,95000,99750,100,false,'Full 100% LONG +5%'],
+  ['CLP-BTC-002','BTC','LONG',1000,10,10000,95000,90250,100,false,'Full 100% LONG -5% loss'],
+  ['CLP-BTC-003','BTC','SHORT',1000,10,10000,95000,85500,100,false,'Full 100% SHORT -10% (profit)'],
+  ['CLP-BTC-004','BTC','LONG',1000,10,10000,95000,99750,25,false,'25% close, NO keep-lev'],
+  ['CLP-BTC-005','BTC','LONG',1000,10,10000,95000,99750,50,false,'50% close, NO keep-lev'],
+  ['CLP-BTC-006','BTC','LONG',1000,10,10000,95000,99750,75,false,'75% close, NO keep-lev'],
+  ['CLP-BTC-007','BTC','LONG',1000,10,10000,95000,99750,25,true,'25% close WITH keep-lev'],
+  ['CLP-BTC-008','BTC','LONG',1000,10,10000,95000,99750,50,true,'50% close WITH keep-lev'],
+  ['CLP-BTC-009','BTC','LONG',1000,10,10000,95000,99750,75,true,'75% close WITH keep-lev'],
+  ['CLP-BTC-010','BTC','SHORT',500,5,2500,95000,85500,50,true,'50% SHORT WITH keep-lev, -10%'],
+  ['CLP-ETH-001','ETH','LONG',500,10,5000,3500,3675,100,false,'ETH: full close LONG +5%'],
+  ['CLP-ETH-002','ETH','LONG',500,10,5000,3500,3675,50,true,'ETH: 50% close + keep-lev'],
+  ['CLP-WLD-001','WLD','LONG',100,5,500,3.5,3.68,100,false,'WLD: full close LONG +5%'],
+  ['CLP-WLD-002','WLD','SHORT',100,5,500,3.5,3.15,50,true,'WLD: 50% SHORT + keep-lev, -10%'],
+];
+
+// LADJ: [id, token, dir, col, curLev, tgtLev, entry, notes]
+const LADJ = [
+  ['LADJ-BTC-001','BTC','LONG',1000,5,10,95000,'5x→10x: size doubles'],
+  ['LADJ-BTC-002','BTC','LONG',1000,5,25,95000,'5x→25x: aggressive increase'],
+  ['LADJ-BTC-003','BTC','LONG',500,2,10,95000,'2x→10x: conservative→moderate'],
+  ['LADJ-BTC-004','BTC','SHORT',1000,5,10,95000,'SHORT 5x→10x: liq closer above entry'],
+  ['LADJ-BTC-005','BTC','LONG',1000,10,5,95000,'10x→5x: halve exposure'],
+  ['LADJ-BTC-006','BTC','LONG',1000,25,5,95000,'25x→5x: major deleverage'],
+  ['LADJ-BTC-007','BTC','LONG',1000,50,10,95000,'50x→10x: much safer liq'],
+  ['LADJ-BTC-008','BTC','SHORT',1000,10,5,95000,'SHORT 10x→5x: liq moves farther up'],
+  ['LADJ-ETH-001','ETH','LONG',500,5,10,3500,'ETH: 5x→10x'],
+  ['LADJ-ETH-002','ETH','LONG',500,10,5,3500,'ETH: 10x→5x'],
+  ['LADJ-WLD-001','WLD','LONG',100,5,10,3.5,'WLD: 5x→10x'],
+  ['LADJ-WLD-002','WLD','SHORT',100,10,5,3.5,'WLD SHORT: 10x→5x'],
+];
+
+// ─────────────────────────────────────────────────────────
+// RENDERING
+// ─────────────────────────────────────────────────────────
+let rowMeta = {}; // rid → { type, dir, [extra fields] }
+
+function rid(id) { return id.replace(/[^a-zA-Z0-9]/g,'_'); }
+
+function inp(val, field, r, w=78, step='any') {
+  return `<input type="number" step="${step}" value="${val}" data-rid="${r}" data-field="${field}" style="width:${w}px">`;
+}
+
+function calcCell(rid, target, val, extra='') {
+  return `<td class="calc ${extra}" data-rid="${rid}" data-target="${target}">${val}</td>`;
+}
+
+// ── Trade table ──────────────────────────────────────────
+function tradeRow(row, hasTPSL) {
+  const [id,token,dir,type,col,lev,entry,close,tp,sl,notes] = row;
+  const r = rid(id);
+  const c = calcTrade(col,lev,entry,close,dir);
+  rowMeta[r] = { type:'trade', dir };
+
+  const tpslCells = hasTPSL ? `
+    <td>${inp(tp||'',  'tp',  r, 68)}</td>
+    <td>${inp(sl||'',  'sl',  r, 68)}</td>` : '';
+
+  return `<tr data-rid="${r}">
+    <td class="id">${id}</td>
+    <td>${token}</td>
+    <td class="dir-${dir.toLowerCase()}">${dir}</td>
+    <td>${type}</td>
+    <td>${inp(col,   'col',   r, 68, 1)}</td>
+    <td>${inp(lev,   'lev',   r, 48, 1)}</td>
+    ${calcCell(r,'pos',  f2(c.pos))}
+    <td>${inp(entry, 'entry', r, 72)}</td>
+    ${calcCell(r,'tok',  f6(c.tok))}
+    ${calcCell(r,'fee',  f2(c.fee))}
+    ${calcCell(r,'caf',  f2(c.caf))}
+    ${calcCell(r,'liq',  f2(c.liq))}
+    ${tpslCells}
+    <td>${inp(close, 'close', r, 72)}</td>
+    ${calcCell(r,'pnl', f2(c.pnl), sgn(c.pnl))}
+    ${calcCell(r,'pct', fP(c.pct),  sgn(c.pct))}
+    ${calcCell(r,'net', f2(c.net))}
+    <td class="calc ${rc(c.res)}" data-rid="${r}" data-target="res">${c.res}</td>
+    <td class="notes">${notes}</td>
+  </tr>`;
+}
+
+function tradeTable(data, hasTPSL=false) {
+  const tpslTH = hasTPSL ? '<th>TP Price</th><th>SL Price</th>' : '';
+  return `<div class="table-wrap"><table>
+    <thead><tr>
+      <th>Test ID</th><th>Token</th><th>Dir</th><th>Type</th>
+      <th>Collateral</th><th>Lev</th>
+      <th>Pos Size*</th><th>Entry Price</th><th>Tokens*</th>
+      <th>Fee*</th><th>Coll After Fee*</th><th>Liq Price*</th>
+      ${tpslTH}
+      <th>Close Price</th><th>PnL*</th><th>PnL%*</th><th>Net Value*</th><th>Result*</th><th>Notes</th>
+    </tr></thead>
+    <tbody>${data.map(r=>tradeRow(r,hasTPSL)).join('')}</tbody>
+  </table></div>`;
+}
+
+// ── CDP / CDW table ──────────────────────────────────────
+function cdpRow(row, isWithdraw) {
+  const [id,token,dir,col,lev,posSize,entry,amount,notes] = row;
+  const r = rid(id);
+  rowMeta[r] = { type:'cdp', dir, isWithdraw };
+  const amt  = isWithdraw ? -amount : amount;
+  const c    = calcCDP(col, posSize, entry, amt, dir);
+  const dCls = c.dif>0?'pos':(c.dif<0?'neg':'');
+
+  return `<tr data-rid="${r}">
+    <td class="id">${id}</td>
+    <td>${token}</td>
+    <td class="dir-${dir.toLowerCase()}">${dir}</td>
+    <td>${inp(col,    'col',    r, 68, 1)}</td>
+    ${calcCell(r,'curLev', fL(posSize/col))}
+    <td>${inp(posSize,'posSize', r, 80, 1)}</td>
+    <td>${inp(entry,  'entry',  r, 72)}</td>
+    ${calcCell(r,'liqB', f4(c.liqB))}
+    <td>${inp(amount, 'amount', r, 68, 1)}</td>
+    ${calcCell(r,'newC', f2(c.newC))}
+    ${calcCell(r,'newL', fL(c.newL))}
+    ${calcCell(r,'newQ', f4(c.newQ))}
+    ${calcCell(r,'dif',  f4(c.dif), dCls)}
+    <td class="notes">${notes}</td>
+  </tr>`;
+}
+
+function cdpTable(data, isWithdraw) {
+  const amtLbl = isWithdraw ? 'Withdraw Amt' : 'Deposit Amt';
+  return `<div class="table-wrap"><table>
+    <thead><tr>
+      <th>Test ID</th><th>Token</th><th>Dir</th>
+      <th>Collateral</th><th>Cur Lev*</th><th>Pos Size</th><th>Entry Price</th>
+      <th>Liq BEFORE*</th><th>${amtLbl}</th>
+      <th>New Coll*</th><th>New Lev*</th><th>New Liq*</th><th>Liq Δ*</th><th>Notes</th>
+    </tr></thead>
+    <tbody>${data.map(r=>cdpRow(r,isWithdraw)).join('')}</tbody>
+  </table></div>`;
+}
+
+// ── CLP table ────────────────────────────────────────────
+function clpRow(row) {
+  const [id,token,dir,col,lev,posSize,entry,close,closePct,keepLev,notes] = row;
+  const r = rid(id);
+  rowMeta[r] = { type:'clp', dir };
+  const c = calcCLP(col,posSize,entry,close,closePct,keepLev,dir);
+  const klVal = keepLev ? 'YES' : 'NO';
+
+  return `<tr data-rid="${r}">
+    <td class="id">${id}</td>
+    <td>${token}</td>
+    <td class="dir-${dir.toLowerCase()}">${dir}</td>
+    <td>${inp(col,     'col',    r, 60, 1)}</td>
+    <td>${inp(posSize, 'posSize',r, 70, 1)}</td>
+    <td>${inp(entry,   'entry',  r, 72)}</td>
+    <td>${inp(close,   'close',  r, 72)}</td>
+    <td>${inp(closePct,'pct',    r, 50, 1)}</td>
+    <td><select data-rid="${r}" data-field="keepLev">
+      <option value="NO"  ${!keepLev?'selected':''}>NO</option>
+      <option value="YES" ${keepLev?'selected':''}>YES</option>
+    </select></td>
+    ${calcCell(r,'sized', f2(c.sized))}
+    ${calcCell(r,'sizer', f2(c.sizer))}
+    ${calcCell(r,'retC',  f2(c.retC))}
+    ${calcCell(r,'newC',  f2(c.newC))}
+    ${calcCell(r,'newL',  closePct===100?'—':fL(c.newL))}
+    ${calcCell(r,'pnl',   f2(c.pnl),  sgn(c.pnl))}
+    ${calcCell(r,'pnlP',  fP(c.pnlP), sgn(c.pnlP))}
+    <td class="notes">${notes}</td>
+  </tr>`;
+}
+
+function clpTable(data) {
+  return `<div class="table-wrap"><table>
+    <thead><tr>
+      <th>Test ID</th><th>Token</th><th>Dir</th>
+      <th>Collateral</th><th>Pos Size</th><th>Entry</th><th>Close Price</th>
+      <th>Close %</th><th>Keep Lev</th>
+      <th>Size Closed*</th><th>Size Remaining*</th>
+      <th>Coll Returned*</th><th>New Coll*</th><th>New Lev*</th>
+      <th>PnL*</th><th>PnL%*</th><th>Notes</th>
+    </tr></thead>
+    <tbody>${data.map(r=>clpRow(r)).join('')}</tbody>
+  </table></div>`;
+}
+
+// ── LADJ table ───────────────────────────────────────────
+function ladjRow(row) {
+  const [id,token,dir,col,curLev,tgtLev,entry,notes] = row;
+  const r = rid(id);
+  rowMeta[r] = { type:'ladj', dir };
+  const c = calcLADJ(col,curLev,tgtLev,entry,dir);
+  const dCls = c.dif>0?'pos':(c.dif<0?'neg':'');
+
+  return `<tr data-rid="${r}">
+    <td class="id">${id}</td>
+    <td>${token}</td>
+    <td class="dir-${dir.toLowerCase()}">${dir}</td>
+    <td>${inp(col,    'col',    r, 60, 1)}</td>
+    <td>${inp(curLev, 'curLev', r, 48, 1)}</td>
+    <td>${inp(tgtLev, 'tgtLev', r, 48, 1)}</td>
+    ${calcCell(r,'curPos', f2(c.curPos))}
+    ${calcCell(r,'tgtPos', f2(c.tgtPos))}
+    ${calcCell(r,'delta',  f2(c.delta),  sgn(c.delta))}
+    ${calcCell(r,'act',    c.act,        c.act==='INCREASE'?'pos':'neg')}
+    <td>${inp(entry,  'entry',  r, 72)}</td>
+    ${calcCell(r,'oldLiq', f4(c.oldLiq))}
+    ${calcCell(r,'newLiq', f4(c.newLiq))}
+    ${calcCell(r,'dif',    f4(c.dif), dCls)}
+    <td class="notes">${notes}</td>
+  </tr>`;
+}
+
+function ladjTable(data) {
+  return `<div class="table-wrap"><table>
+    <thead><tr>
+      <th>Test ID</th><th>Token</th><th>Dir</th>
+      <th>Collateral</th><th>Cur Lev</th><th>Target Lev</th>
+      <th>Cur Pos Size*</th><th>Target Pos Size*</th><th>Size Δ*</th><th>Action*</th>
+      <th>Entry Price</th>
+      <th>Old Liq*</th><th>New Liq*</th><th>Liq Δ*</th><th>Notes</th>
+    </tr></thead>
+    <tbody>${data.map(r=>ladjRow(r)).join('')}</tbody>
+  </table></div>`;
+}
+
+// ── Build page ───────────────────────────────────────────
+document.getElementById('app').innerHTML = `
+  <h2>1. ETH Market Orders</h2>
+  ${tradeTable(TRADE)}
+
+  <h2>2. ETH Limit Orders</h2>
+  ${tradeTable(LIMIT)}
+
+  <h2>3. ETH Stop Orders</h2>
+  ${tradeTable(STOP)}
+
+  <h2>4. TP / SL Scenarios</h2>
+  ${tradeTable(TPSL, true)}
+
+  <h2>5. Collateral Deposit Scenarios</h2>
+  ${cdpTable(CDP, false)}
+
+  <h2>6. Collateral Withdraw Scenarios</h2>
+  ${cdpTable(CDW, true)}
+
+  <h2>7. Close Position Scenarios</h2>
+  ${clpTable(CLP)}
+
+  <h2>8. Leverage Adjustment Scenarios</h2>
+  ${ladjTable(LADJ)}
+`;
+
+// ─────────────────────────────────────────────────────────
+// REACTIVE UPDATES (event delegation)
+// ─────────────────────────────────────────────────────────
+function getVal(rid, field) {
+  const el = document.querySelector(`[data-rid="${rid}"][data-field="${field}"]`);
+  if (!el) return null;
+  if (el.tagName === 'SELECT') return el.value;
+  return parseFloat(el.value);
+}
+
+function setCell(rid, target, val, extraCls) {
+  const el = document.querySelector(`td[data-rid="${rid}"][data-target="${target}"]`);
+  if (!el) return;
+  el.textContent = val;
+  el.className = 'calc' + (extraCls ? ' ' + extraCls : '');
+}
+
+function updateTrade(r) {
+  const meta  = rowMeta[r];
+  const col   = getVal(r,'col'), lev = getVal(r,'lev');
+  const entry = getVal(r,'entry'), close = getVal(r,'close');
+  if ([col,lev,entry,close].some(isNaN)) return;
+  const c = calcTrade(col,lev,entry,close,meta.dir);
+  setCell(r,'pos',  f2(c.pos));
+  setCell(r,'tok',  f6(c.tok));
+  setCell(r,'fee',  f2(c.fee));
+  setCell(r,'caf',  f2(c.caf));
+  setCell(r,'liq',  f2(c.liq));
+  setCell(r,'pnl',  f2(c.pnl),  sgn(c.pnl));
+  setCell(r,'pct',  fP(c.pct),  sgn(c.pct));
+  setCell(r,'net',  f2(c.net));
+  const resEl = document.querySelector(`td[data-rid="${r}"][data-target="res"]`);
+  if (resEl) { resEl.textContent = c.res; resEl.className = 'calc ' + rc(c.res); }
+}
+
+function updateCDP(r) {
+  const meta   = rowMeta[r];
+  const col    = getVal(r,'col'), posSize = getVal(r,'posSize');
+  const entry  = getVal(r,'entry'), amount = getVal(r,'amount');
+  if ([col,posSize,entry,amount].some(isNaN)) return;
+  const amt = meta.isWithdraw ? -amount : amount;
+  const c   = calcCDP(col, posSize, entry, amt, meta.dir);
+  setCell(r,'curLev', fL(posSize/col));
+  setCell(r,'liqB',   f4(c.liqB));
+  setCell(r,'newC',   f2(c.newC));
+  setCell(r,'newL',   fL(c.newL));
+  setCell(r,'newQ',   f4(c.newQ));
+  setCell(r,'dif',    f4(c.dif), c.dif>0?'pos':(c.dif<0?'neg':''));
+}
+
+function updateCLP(r) {
+  const col    = getVal(r,'col'), posSize = getVal(r,'posSize');
+  const entry  = getVal(r,'entry'), close = getVal(r,'close');
+  const pct    = getVal(r,'pct');
+  const keepLev = getVal(r,'keepLev') === 'YES';
+  const dir    = rowMeta[r].dir;
+  if ([col,posSize,entry,close,pct].some(isNaN)) return;
+  const c = calcCLP(col,posSize,entry,close,pct,keepLev,dir);
+  setCell(r,'sized', f2(c.sized));
+  setCell(r,'sizer', f2(c.sizer));
+  setCell(r,'retC',  f2(c.retC));
+  setCell(r,'newC',  f2(c.newC));
+  setCell(r,'newL',  pct===100 ? '—' : fL(c.newL));
+  setCell(r,'pnl',   f2(c.pnl),  sgn(c.pnl));
+  setCell(r,'pnlP',  fP(c.pnlP), sgn(c.pnlP));
+}
+
+function updateLADJ(r) {
+  const col    = getVal(r,'col');
+  const curLev = getVal(r,'curLev'), tgtLev = getVal(r,'tgtLev');
+  const entry  = getVal(r,'entry');
+  const dir    = rowMeta[r].dir;
+  if ([col,curLev,tgtLev,entry].some(isNaN)) return;
+  const c = calcLADJ(col,curLev,tgtLev,entry,dir);
+  setCell(r,'curPos', f2(c.curPos));
+  setCell(r,'tgtPos', f2(c.tgtPos));
+  setCell(r,'delta',  f2(c.delta),  sgn(c.delta));
+  setCell(r,'act',    c.act,        c.act==='INCREASE'?'pos':'neg');
+  setCell(r,'oldLiq', f4(c.oldLiq));
+  setCell(r,'newLiq', f4(c.newLiq));
+  setCell(r,'dif',    f4(c.dif),    c.dif>0?'pos':(c.dif<0?'neg':''));
+}
+
+document.getElementById('app').addEventListener('input', e => {
+  const el = e.target;
+  if (!el.dataset.rid) return;
+  const r    = el.dataset.rid;
+  const meta = rowMeta[r];
+  if (!meta) return;
+  if (meta.type === 'trade') updateTrade(r);
+  else if (meta.type === 'cdp')  updateCDP(r);
+  else if (meta.type === 'clp')  updateCLP(r);
+  else if (meta.type === 'ladj') updateLADJ(r);
+});
+</script>
+</body>
+</html>
