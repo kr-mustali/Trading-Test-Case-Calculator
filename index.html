@@ -6,60 +6,68 @@
   <title>Trading Test Case Calculator</title>
   <style>
     :root {
-      --bg: #0a0e1a; --surface: #111827; --border: #1e293b;
-      --text: #e2e8f0; --muted: #64748b; --accent: #38bdf8;
-      --green: #22c55e; --red: #ef4444; --purple: #a855f7;
-      --yellow: #eab308; --calc: #fbbf24; --input: #93c5fd;
+      --bg:#0a0e1a; --surface:#111827; --border:#1e293b;
+      --text:#e2e8f0; --muted:#64748b; --accent:#38bdf8;
+      --green:#22c55e; --red:#ef4444; --purple:#a855f7;
+      --yellow:#eab308; --calc:#fbbf24; --input:#93c5fd;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body { font-family: 'Courier New', monospace; background: var(--bg); color: var(--text); padding: 20px; font-size: 12px; }
-    h1 { color: var(--accent); font-size: 18px; margin-bottom: 6px; }
-    .subtitle { color: var(--muted); font-size: 11px; margin-bottom: 6px; }
-    .legend { display: flex; gap: 16px; font-size: 11px; margin-bottom: 24px; flex-wrap: wrap; }
-    .legend span { padding: 2px 8px; border-radius: 3px; }
-    h2 { color: var(--accent); font-size: 13px; margin-top: 36px; margin-bottom: 8px;
-         padding: 6px 12px; background: var(--surface); border-left: 3px solid var(--accent); }
-    h3 { color: #94a3b8; font-size: 11px; margin-top: 16px; margin-bottom: 6px; text-transform: uppercase; letter-spacing: 1px; }
-    .table-wrap { overflow-x: auto; margin-bottom: 8px; }
-    table { border-collapse: collapse; white-space: nowrap; }
-    th { background: var(--surface); color: var(--accent); padding: 5px 8px; border: 1px solid var(--border);
-         text-align: center; font-size: 10px; position: sticky; top: 0; z-index: 1; }
-    td { padding: 3px 5px; border: 1px solid var(--border); text-align: right; vertical-align: middle; }
-    td.l { text-align: left; }
-    td.id { color: var(--muted); font-size: 10px; text-align: left; }
-    td.calc { color: var(--calc); }
-    td.notes { color: var(--muted); text-align: left; font-size: 10px; max-width: 240px; white-space: normal; word-break: break-word; }
-    td.dir-long { color: var(--green); font-weight: bold; }
-    td.dir-short { color: var(--red); font-weight: bold; }
-    .WIN { color: var(--green); font-weight: bold; }
-    .LOSS { color: var(--red); font-weight: bold; }
-    .LIQUIDATED { color: var(--purple); font-weight: bold; }
-    .BREAKEVEN { color: var(--yellow); font-weight: bold; }
-    .pos { color: var(--green); }
-    .neg { color: var(--red); }
-    input[type="number"] {
-      background: #1e293b; color: var(--input); border: 1px solid #334155;
-      padding: 2px 4px; width: 78px; text-align: right;
-      font-family: 'Courier New', monospace; font-size: 12px; outline: none;
+    *{box-sizing:border-box;margin:0;padding:0;}
+    body{font-family:'Courier New',monospace;background:var(--bg);color:var(--text);padding:20px;font-size:12px;}
+    h1{color:var(--accent);font-size:18px;margin-bottom:6px;}
+    .subtitle{color:var(--muted);font-size:11px;margin-bottom:6px;}
+    .legend{display:flex;gap:16px;font-size:11px;margin-bottom:24px;flex-wrap:wrap;}
+    h2{color:var(--accent);font-size:13px;margin-top:36px;margin-bottom:8px;
+       padding:6px 12px;background:var(--surface);border-left:3px solid var(--accent);}
+    h2.neg-h2{border-left-color:#f97316;color:#f97316;}
+    h3{color:#94a3b8;font-size:11px;margin-top:16px;margin-bottom:6px;text-transform:uppercase;letter-spacing:1px;}
+    h3.neg-h3{color:#f97316;}
+    .table-wrap{overflow-x:auto;margin-bottom:8px;}
+    table{border-collapse:collapse;white-space:nowrap;}
+    th{background:var(--surface);color:var(--accent);padding:5px 8px;border:1px solid var(--border);
+       text-align:center;font-size:10px;position:sticky;top:0;z-index:1;}
+    th.neg-th{color:#f97316;}
+    td{padding:3px 5px;border:1px solid var(--border);text-align:right;vertical-align:middle;}
+    td.l{text-align:left;}
+    td.id{color:var(--muted);font-size:10px;text-align:left;}
+    td.calc{color:var(--calc);}
+    td.notes{color:var(--muted);text-align:left;font-size:10px;max-width:220px;white-space:normal;word-break:break-word;}
+    td.dir-long{color:var(--green);font-weight:bold;}
+    td.dir-short{color:var(--red);font-weight:bold;}
+    .WIN{color:var(--green);font-weight:bold;}
+    .LOSS{color:var(--red);font-weight:bold;}
+    .LIQUIDATED{color:var(--purple);font-weight:bold;}
+    .BREAKEVEN{color:var(--yellow);font-weight:bold;}
+    .pos{color:var(--green);}
+    .neg-val{color:var(--red);}
+    .rejected-badge{background:#7f1d1d;color:#fca5a5;padding:2px 7px;border-radius:3px;font-weight:bold;font-size:10px;}
+    .invalid-cell{background:#2a1515;color:#f87171;font-weight:bold;}
+    .neg-row{background:#140a0a !important;}
+    input[type="number"]{
+      background:#1e293b;color:var(--input);border:1px solid #334155;
+      padding:2px 4px;width:78px;text-align:right;
+      font-family:'Courier New',monospace;font-size:12px;outline:none;
     }
-    input[type="number"]:focus { border-color: var(--accent); background: #1a2744; }
-    select {
-      background: #1e293b; color: var(--input); border: 1px solid #334155;
-      padding: 2px 4px; font-family: 'Courier New', monospace; font-size: 12px; outline: none;
-    }
+    input[type="number"]:focus{border-color:var(--accent);background:#1a2744;}
+    select{background:#1e293b;color:var(--input);border:1px solid #334155;
+           padding:2px 4px;font-family:'Courier New',monospace;font-size:12px;outline:none;}
   </style>
 </head>
 <body>
 
-<h1>Leverage — Trading Test Case Calculator</h1>
-<div class="subtitle">Edit <span style="color:var(--input)">blue input cells</span> → <span style="color:var(--calc)">yellow derived cells</span> auto-update instantly. * = calculated</div>
+<h1>Trading Test Case Calculator</h1>
+<div class="subtitle">
+  Edit <span style="color:var(--input)">blue input cells</span> →
+  <span style="color:var(--calc)">yellow derived cells</span> auto-update.
+  Sections 9-11 = BTC/WLD, Funding Fee, Referral. Section 12 = Negative / rejection test cases.
+</div>
 <div class="legend">
   <span style="color:var(--green)">■ WIN</span>
   <span style="color:var(--red)">■ LOSS</span>
   <span style="color:var(--purple)">■ LIQUIDATED</span>
   <span style="color:var(--yellow)">■ BREAK EVEN</span>
-  <span style="color:var(--calc)">■ Calculated field</span>
+  <span style="color:var(--calc)">■ Calculated *</span>
   <span style="color:var(--input)">■ Editable input</span>
+  <span style="color:#f97316">■ Negative / rejection test</span>
 </div>
 
 <div id="app"></div>
@@ -70,71 +78,86 @@
 // ─────────────────────────────────────────────────────────
 const FEE = 0.0005;
 
-const f2  = n => (isNaN(+n) || n === null) ? '—' : (+n).toFixed(2);
-const f4  = n => (isNaN(+n) || n === null) ? '—' : (+n).toFixed(4);
-const f6  = n => (isNaN(+n) || n === null) ? '—' : (+n).toFixed(6);
-const fL  = n => (isNaN(+n) || n === null) ? '—' : (+n).toFixed(6).replace(/\.?0+$/, '') + 'x';
-const fP  = n => (isNaN(+n) || n === null) ? '—' : (+n).toFixed(2) + '%';
-const sgn = n => n > 0.001 ? 'pos' : (n < -0.001 ? 'neg' : '');
-const rc  = r => ({ WIN:'WIN', LOSS:'LOSS', LIQUIDATED:'LIQUIDATED', 'BREAK EVEN':'BREAKEVEN' }[r] || 'BREAKEVEN');
+const f2  = n => (isNaN(+n)||n===null)?'—':(+n).toFixed(2);
+const f4  = n => (isNaN(+n)||n===null)?'—':(+n).toFixed(4);
+const f6  = n => (isNaN(+n)||n===null)?'—':(+n).toFixed(6);
+const fL  = n => (isNaN(+n)||n===null)?'—':(+n).toFixed(6).replace(/\.?0+$/,'')+' x';
+const fP  = n => (isNaN(+n)||n===null)?'—':(+n).toFixed(2)+'%';
+const sgn = n => n>0.001?'pos':(n<-0.001?'neg-val':'');
+const rc  = r => ({WIN:'WIN',LOSS:'LOSS',LIQUIDATED:'LIQUIDATED','BREAK EVEN':'BREAKEVEN'}[r]||'BREAKEVEN');
 
-function calcTrade(col, lev, entry, close, dir) {
-  const pos  = col * lev;
-  const tok  = pos / entry;
-  const fee  = pos * FEE;
-  const caf  = col - fee;
-  const liq  = dir === 'LONG'
-    ? (lev <= 1 ? 0 : entry * (1 - 1/lev))
-    : entry * (1 + 1/lev);
-  const pnl  = dir === 'LONG' ? tok*(close-entry) : tok*(entry-close);
-  const pct  = (pnl/col)*100;
-  const net  = caf + pnl;
+function calcTrade(col,lev,entry,close,dir){
+  const pos=col*lev, tok=pos/entry, fee=pos*FEE, caf=col-fee;
+  const liq=dir==='LONG'?(lev<=1?0:entry*(1-1/lev)):entry*(1+1/lev);
+  const pnl=dir==='LONG'?tok*(close-entry):tok*(entry-close);
+  const pct=(pnl/col)*100, net=caf+pnl;
   let res;
-  if      (dir==='LONG'  && liq>0 && close<=liq) res='LIQUIDATED';
-  else if (dir==='SHORT' && close>=liq)           res='LIQUIDATED';
-  else if (Math.abs(pnl)<0.001)                   res='BREAK EVEN';
-  else if (pnl>0)                                 res='WIN';
-  else                                            res='LOSS';
-  return { pos, tok, fee, caf, liq, pnl, pct, net, res };
+  if(dir==='LONG'&&liq>0&&close<=liq)      res='LIQUIDATED';
+  else if(dir==='SHORT'&&close>=liq)        res='LIQUIDATED';
+  else if(Math.abs(pnl)<0.001)              res='BREAK EVEN';
+  else if(pnl>0)                            res='WIN';
+  else                                      res='LOSS';
+  return{pos,tok,fee,caf,liq,pnl,pct,net,res};
 }
 
-function calcCDP(col, posSize, entry, amount, dir) {
-  const liqB = dir==='LONG' ? entry*(1-col/posSize) : entry*(1+col/posSize);
-  const newC = col + amount;
-  const newL = posSize / newC;
-  const newQ = dir==='LONG' ? entry*(1-newC/posSize) : entry*(1+newC/posSize);
-  const dif  = newQ - liqB;
-  return { liqB, newC, newL, newQ, dif };
+function calcCDP(col,posSize,entry,amount,dir){
+  const liqB=dir==='LONG'?entry*(1-col/posSize):entry*(1+col/posSize);
+  const newC=col+amount, newL=posSize/newC;
+  const newQ=dir==='LONG'?entry*(1-newC/posSize):entry*(1+newC/posSize);
+  return{liqB,newC,newL,newQ,dif:newQ-liqB};
 }
 
-function calcCLP(col, posSize, entry, close, pct, keepLev, dir) {
-  const frac  = pct/100;
-  const sized = posSize * frac;
-  const sizer = posSize * (1-frac);
-  const pnl   = dir==='LONG' ? (sized/entry)*(close-entry) : (sized/entry)*(entry-close);
-  const pnlP  = (pnl/col)*100;
-  let retC, newC, newL;
-  if (pct===100) { retC=0; newC=col; newL=0; }
-  else if (keepLev) { retC=col*frac; newC=col-retC; newL=sizer/newC; }
-  else              { retC=0; newC=col; newL=sizer/newC; }
-  return { sized, sizer, retC, newC, newL, pnl, pnlP };
+function calcCLP(col,posSize,entry,close,pct,keepLev,dir){
+  const frac=pct/100, sized=posSize*frac, sizer=posSize*(1-frac);
+  const pnl=dir==='LONG'?(sized/entry)*(close-entry):(sized/entry)*(entry-close);
+  const pnlP=(pnl/col)*100;
+  let retC,newC,newL;
+  if(pct===100){retC=0;newC=col;newL=0;}
+  else if(keepLev){retC=col*frac;newC=col-retC;newL=sizer/newC;}
+  else{retC=0;newC=col;newL=sizer/newC;}
+  return{sized,sizer,retC,newC,newL,pnl,pnlP};
 }
 
-function calcLADJ(col, curLev, tgtLev, entry, dir) {
-  const curPos = col*curLev, tgtPos = col*tgtLev;
-  const delta  = tgtPos - curPos;
-  const act    = delta>0 ? 'INCREASE' : 'DECREASE';
-  const oldLiq = dir==='LONG' ? entry*(1-1/curLev) : entry*(1+1/curLev);
-  const newLiq = dir==='LONG' ? entry*(1-1/tgtLev) : entry*(1+1/tgtLev);
-  const dif    = newLiq - oldLiq;
-  return { curPos, tgtPos, delta, act, oldLiq, newLiq, dif };
+function calcLADJ(col,curLev,tgtLev,entry,dir){
+  const curPos=col*curLev, tgtPos=col*tgtLev, delta=tgtPos-curPos;
+  const act=delta>0?'INCREASE':'DECREASE';
+  const oldLiq=dir==='LONG'?entry*(1-1/curLev):entry*(1+1/curLev);
+  const newLiq=dir==='LONG'?entry*(1-1/tgtLev):entry*(1+1/tgtLev);
+  return{curPos,tgtPos,delta,act,oldLiq,newLiq,dif:newLiq-oldLiq};
+}
+
+function calcFund(col,lev,entry,close,hours,fundRate,dir){
+  const b=calcTrade(col,lev,entry,close,dir);
+  const periods=hours/8;
+  const fundFee=b.pos*(Math.abs(fundRate)/100)*periods;
+  const pays=(fundRate>=0&&dir==='LONG')||(fundRate<0&&dir==='SHORT');
+  const netPnl=pays?b.pnl-fundFee:b.pnl+fundFee;
+  const netValue=b.caf+netPnl;
+  let res;
+  if(dir==='LONG'&&b.liq>0&&close<=b.liq)res='LIQUIDATED';
+  else if(dir==='SHORT'&&close>=b.liq)res='LIQUIDATED';
+  else if(netValue<=0)res='LIQUIDATED';
+  else if(Math.abs(netPnl)<0.001)res='BREAK EVEN';
+  else if(netPnl>0)res='WIN';
+  else res='LOSS';
+  const dirLabel=pays?'PAYS':'RECEIVES';
+  return{...b,periods,fundFee,netPnl,netValue,res,dirLabel};
+}
+
+function calcRef(col,lev,discPct,rebatePct){
+  const pos=col*lev, baseFee=pos*FEE;
+  const discFee=baseFee*(1-discPct/100);
+  const feeSaved=baseFee-discFee;
+  const refReward=baseFee*(rebatePct/100);
+  const cafDisc=col-discFee;
+  return{pos,baseFee,discFee,feeSaved,refReward,cafDisc};
 }
 
 // ─────────────────────────────────────────────────────────
-// DATA
+// POSITIVE TEST DATA
 // ─────────────────────────────────────────────────────────
-// Trade rows: [id, token, dir, type, col, lev, entry, close, tp, sl, notes]
-const TRADE = [
+// [id, token, dir, type, col, lev, entry, close, tp, sl, notes]
+const TRADE=[
   ['MKT-ETH-L-001','ETH','LONG','MARKET',100,1,3500,3675,null,null,'1x lev, +5% move'],
   ['MKT-ETH-L-002','ETH','LONG','MARKET',100,2,3500,3675,null,null,'2x lev, +5% move'],
   ['MKT-ETH-L-003','ETH','LONG','MARKET',500,5,3500,3675,null,null,'5x lev, +5% move'],
@@ -170,34 +193,31 @@ const TRADE = [
   ['MKT-ETH-S-016','ETH','SHORT','MARKET',5000,5,3500,3150,null,null,'$5000 collateral, 5x, +10%'],
   ['MKT-ETH-S-017','ETH','SHORT','MARKET',10000,5,3500,3150,null,null,'$10000 collateral, 5x, +10%'],
 ];
-
-const LIMIT = [
-  ['LIM-ETH-L-001','ETH','LONG','LIMIT',100,1,3395,3564.75,null,null,'Limit -3%, 1x, +5% profit'],
-  ['LIM-ETH-L-002','ETH','LONG','LIMIT',500,5,3395,3564.75,null,null,'Limit -3%, 5x, +5% profit'],
-  ['LIM-ETH-L-003','ETH','LONG','LIMIT',1000,10,3395,3564.75,null,null,'Limit -3%, 10x, +5% profit'],
+const LIMIT=[
+  ['LIM-ETH-L-001','ETH','LONG','LIMIT',100,1,3395,3564.75,null,null,'Limit -3%, 1x, +5%'],
+  ['LIM-ETH-L-002','ETH','LONG','LIMIT',500,5,3395,3564.75,null,null,'Limit -3%, 5x, +5%'],
+  ['LIM-ETH-L-003','ETH','LONG','LIMIT',1000,10,3395,3564.75,null,null,'Limit -3%, 10x, +5%'],
   ['LIM-ETH-L-004','ETH','LONG','LIMIT',500,10,3395,3225.25,null,null,'Limit -3%, 10x, -5% loss'],
   ['LIM-ETH-L-005','ETH','LONG','LIMIT',500,10,3395,3055.5,null,null,'Limit -3%, 10x, LIQUIDATED'],
-  ['LIM-ETH-S-001','ETH','SHORT','LIMIT',100,1,3605,3424.75,null,null,'Limit +3%, 1x, +5% profit'],
-  ['LIM-ETH-S-002','ETH','SHORT','LIMIT',500,5,3605,3424.75,null,null,'Limit +3%, 5x, +5% profit'],
-  ['LIM-ETH-S-003','ETH','SHORT','LIMIT',1000,10,3605,3424.75,null,null,'Limit +3%, 10x, +5% profit'],
+  ['LIM-ETH-S-001','ETH','SHORT','LIMIT',100,1,3605,3424.75,null,null,'Limit +3%, 1x, +5%'],
+  ['LIM-ETH-S-002','ETH','SHORT','LIMIT',500,5,3605,3424.75,null,null,'Limit +3%, 5x, +5%'],
+  ['LIM-ETH-S-003','ETH','SHORT','LIMIT',1000,10,3605,3424.75,null,null,'Limit +3%, 10x, +5%'],
   ['LIM-ETH-S-004','ETH','SHORT','LIMIT',500,10,3605,3785.25,null,null,'Limit +3%, 10x, -5% loss'],
   ['LIM-ETH-S-005','ETH','SHORT','LIMIT',500,10,3605,3965.5,null,null,'Limit +3%, 10x, LIQUIDATED'],
 ];
-
-const STOP = [
-  ['STP-ETH-L-001','ETH','LONG','STOP',100,1,3570,3748.5,null,null,'Stop +2%, 1x, +5% profit'],
-  ['STP-ETH-L-002','ETH','LONG','STOP',500,5,3570,3748.5,null,null,'Stop +2%, 5x, +5% profit'],
-  ['STP-ETH-L-003','ETH','LONG','STOP',1000,10,3570,3748.5,null,null,'Stop +2%, 10x, +5% profit'],
+const STOP=[
+  ['STP-ETH-L-001','ETH','LONG','STOP',100,1,3570,3748.5,null,null,'Stop +2%, 1x, +5%'],
+  ['STP-ETH-L-002','ETH','LONG','STOP',500,5,3570,3748.5,null,null,'Stop +2%, 5x, +5%'],
+  ['STP-ETH-L-003','ETH','LONG','STOP',1000,10,3570,3748.5,null,null,'Stop +2%, 10x, +5%'],
   ['STP-ETH-L-004','ETH','LONG','STOP',500,10,3570,3391.5,null,null,'Stop +2%, 10x, -5% loss'],
   ['STP-ETH-L-005','ETH','LONG','STOP',500,10,3570,3213,null,null,'Stop +2%, 10x, LIQUIDATED'],
-  ['STP-ETH-S-001','ETH','SHORT','STOP',100,1,3430,3258.5,null,null,'Stop -2%, 1x, +5% profit'],
-  ['STP-ETH-S-002','ETH','SHORT','STOP',500,5,3430,3258.5,null,null,'Stop -2%, 5x, +5% profit'],
-  ['STP-ETH-S-003','ETH','SHORT','STOP',1000,10,3430,3258.5,null,null,'Stop -2%, 10x, +5% profit'],
+  ['STP-ETH-S-001','ETH','SHORT','STOP',100,1,3430,3258.5,null,null,'Stop -2%, 1x, +5%'],
+  ['STP-ETH-S-002','ETH','SHORT','STOP',500,5,3430,3258.5,null,null,'Stop -2%, 5x, +5%'],
+  ['STP-ETH-S-003','ETH','SHORT','STOP',1000,10,3430,3258.5,null,null,'Stop -2%, 10x, +5%'],
   ['STP-ETH-S-004','ETH','SHORT','STOP',500,10,3430,3601.5,null,null,'Stop -2%, 10x, -5% loss'],
   ['STP-ETH-S-005','ETH','SHORT','STOP',500,10,3430,3773,null,null,'Stop -2%, 10x, LIQUIDATED'],
 ];
-
-const TPSL = [
+const TPSL=[
   ['TPSL-ETH-L-001','ETH','LONG','MARKET',500,5,3500,3850,3850,3325,'TP hit at +10% | SL at -5%'],
   ['TPSL-ETH-L-002','ETH','LONG','MARKET',500,10,3500,3675,3675,3395,'TP hit at +5% (10x) | SL at -3%'],
   ['TPSL-ETH-L-003','ETH','LONG','MARKET',200,25,3500,3570,3570,3465,'TP hit at +2% (25x) | SL at -1%'],
@@ -211,42 +231,39 @@ const TPSL = [
   ['TPSL-ETH-S-005','ETH','SHORT','MARKET',500,10,3500,3675,3325,3675,'SL triggered at +5% (10x)'],
   ['TPSL-ETH-S-006','ETH','SHORT','MARKET',500,5,3500,3500,3150,3675,'Manual close at entry (BREAK EVEN)'],
 ];
-
-// CDP/CDW: [id, token, dir, col, lev, posSize, entry, amount, notes]
-const CDP = [
-  ['CDP-BTC-001','BTC','LONG',1000,10,10000,95000,200,'Deposit $200: 10x→8.3x, liq safer'],
-  ['CDP-BTC-002','BTC','LONG',1000,10,10000,95000,500,'Deposit $500: 10x→6.7x, large improvement'],
+// [id, token, dir, col, lev, posSize, entry, amount, notes]
+const CDP=[
+  ['CDP-BTC-001','BTC','LONG',1000,10,10000,95000,200,'Deposit $200: 10x→8.3x'],
+  ['CDP-BTC-002','BTC','LONG',1000,10,10000,95000,500,'Deposit $500: 10x→6.7x'],
   ['CDP-BTC-003','BTC','LONG',500,5,2500,95000,250,'Deposit $250: 5x→3.3x'],
-  ['CDP-BTC-004','BTC','SHORT',1000,10,10000,95000,200,'SHORT: deposit $200, liq moves farther above'],
-  ['CDP-BTC-005','BTC','SHORT',500,25,12500,95000,100,'25x SHORT: deposit → ~20x'],
+  ['CDP-BTC-004','BTC','SHORT',1000,10,10000,95000,200,'SHORT: deposit $200, liq farther up'],
+  ['CDP-BTC-005','BTC','SHORT',500,25,12500,95000,100,'25x SHORT → ~20x'],
   ['CDP-BTC-006','BTC','LONG',200,50,10000,95000,300,'50x → ~20x by large deposit'],
   ['CDP-ETH-001','ETH','LONG',500,10,5000,3500,250,'ETH: deposit $250, 10x→6.7x'],
   ['CDP-ETH-002','ETH','SHORT',500,10,5000,3500,250,'ETH SHORT: deposit $250'],
   ['CDP-WLD-001','WLD','LONG',100,10,1000,3.5,50,'WLD: deposit $50, 10x→6.7x'],
   ['CDP-WLD-002','WLD','SHORT',100,10,1000,3.5,50,'WLD SHORT: deposit $50'],
 ];
-
-const CDW = [
-  ['CDW-BTC-001','BTC','LONG',1000,10,10000,95000,100,'Withdraw $100: 10x→11.1x, riskier'],
+const CDW=[
+  ['CDW-BTC-001','BTC','LONG',1000,10,10000,95000,100,'Withdraw $100: 10x→11.1x'],
   ['CDW-BTC-002','BTC','LONG',1000,10,10000,95000,500,'Withdraw $500: 10x→20x DANGEROUS'],
-  ['CDW-BTC-003','BTC','SHORT',1000,10,10000,95000,200,'SHORT: withdraw $200, liq closer'],
+  ['CDW-BTC-003','BTC','SHORT',1000,10,10000,95000,200,'SHORT: withdraw $200'],
   ['CDW-BTC-004','BTC','LONG',500,5,2500,95000,400,'Withdraw 80%: near max limit'],
-  ['CDW-BTC-005','BTC','LONG',1000,5,5000,95000,900,'Withdraw 90%: test max withdraw validation'],
-  ['CDW-BTC-006','BTC','SHORT',500,20,10000,95000,100,'20x SHORT, small withdraw → ~25x'],
+  ['CDW-BTC-005','BTC','LONG',1000,5,5000,95000,900,'Withdraw 90%: max withdraw validation'],
+  ['CDW-BTC-006','BTC','SHORT',500,20,10000,95000,100,'20x SHORT → ~25x'],
   ['CDW-ETH-001','ETH','LONG',500,10,5000,3500,200,'ETH: withdraw $200, 10x→16.7x'],
   ['CDW-ETH-002','ETH','SHORT',500,10,5000,3500,200,'ETH SHORT: withdraw $200'],
   ['CDW-WLD-001','WLD','LONG',100,10,1000,3.5,30,'WLD: withdraw $30, 10x→14.3x'],
   ['CDW-WLD-002','WLD','SHORT',100,10,1000,3.5,30,'WLD SHORT: withdraw $30'],
 ];
-
-// CLP: [id, token, dir, col, lev, posSize, entry, close, closePct, keepLev, notes]
-const CLP = [
+// [id, token, dir, col, lev, posSize, entry, close, closePct, keepLev, notes]
+const CLP=[
   ['CLP-BTC-001','BTC','LONG',1000,10,10000,95000,99750,100,false,'Full 100% LONG +5%'],
   ['CLP-BTC-002','BTC','LONG',1000,10,10000,95000,90250,100,false,'Full 100% LONG -5% loss'],
   ['CLP-BTC-003','BTC','SHORT',1000,10,10000,95000,85500,100,false,'Full 100% SHORT -10% (profit)'],
-  ['CLP-BTC-004','BTC','LONG',1000,10,10000,95000,99750,25,false,'25% close, NO keep-lev'],
-  ['CLP-BTC-005','BTC','LONG',1000,10,10000,95000,99750,50,false,'50% close, NO keep-lev'],
-  ['CLP-BTC-006','BTC','LONG',1000,10,10000,95000,99750,75,false,'75% close, NO keep-lev'],
+  ['CLP-BTC-004','BTC','LONG',1000,10,10000,95000,99750,25,false,'25% close NO keep-lev'],
+  ['CLP-BTC-005','BTC','LONG',1000,10,10000,95000,99750,50,false,'50% close NO keep-lev'],
+  ['CLP-BTC-006','BTC','LONG',1000,10,10000,95000,99750,75,false,'75% close NO keep-lev'],
   ['CLP-BTC-007','BTC','LONG',1000,10,10000,95000,99750,25,true,'25% close WITH keep-lev'],
   ['CLP-BTC-008','BTC','LONG',1000,10,10000,95000,99750,50,true,'50% close WITH keep-lev'],
   ['CLP-BTC-009','BTC','LONG',1000,10,10000,95000,99750,75,true,'75% close WITH keep-lev'],
@@ -254,335 +271,523 @@ const CLP = [
   ['CLP-ETH-001','ETH','LONG',500,10,5000,3500,3675,100,false,'ETH: full close LONG +5%'],
   ['CLP-ETH-002','ETH','LONG',500,10,5000,3500,3675,50,true,'ETH: 50% close + keep-lev'],
   ['CLP-WLD-001','WLD','LONG',100,5,500,3.5,3.68,100,false,'WLD: full close LONG +5%'],
-  ['CLP-WLD-002','WLD','SHORT',100,5,500,3.5,3.15,50,true,'WLD: 50% SHORT + keep-lev, -10%'],
+  ['CLP-WLD-002','WLD','SHORT',100,5,500,3.5,3.15,50,true,'WLD: 50% SHORT + keep-lev'],
 ];
-
-// LADJ: [id, token, dir, col, curLev, tgtLev, entry, notes]
-const LADJ = [
+// [id, token, dir, col, curLev, tgtLev, entry, notes]
+const LADJ=[
   ['LADJ-BTC-001','BTC','LONG',1000,5,10,95000,'5x→10x: size doubles'],
-  ['LADJ-BTC-002','BTC','LONG',1000,5,25,95000,'5x→25x: aggressive increase'],
+  ['LADJ-BTC-002','BTC','LONG',1000,5,25,95000,'5x→25x: aggressive'],
   ['LADJ-BTC-003','BTC','LONG',500,2,10,95000,'2x→10x: conservative→moderate'],
-  ['LADJ-BTC-004','BTC','SHORT',1000,5,10,95000,'SHORT 5x→10x: liq closer above entry'],
+  ['LADJ-BTC-004','BTC','SHORT',1000,5,10,95000,'SHORT 5x→10x'],
   ['LADJ-BTC-005','BTC','LONG',1000,10,5,95000,'10x→5x: halve exposure'],
   ['LADJ-BTC-006','BTC','LONG',1000,25,5,95000,'25x→5x: major deleverage'],
-  ['LADJ-BTC-007','BTC','LONG',1000,50,10,95000,'50x→10x: much safer liq'],
-  ['LADJ-BTC-008','BTC','SHORT',1000,10,5,95000,'SHORT 10x→5x: liq moves farther up'],
+  ['LADJ-BTC-007','BTC','LONG',1000,50,10,95000,'50x→10x: safer liq'],
+  ['LADJ-BTC-008','BTC','SHORT',1000,10,5,95000,'SHORT 10x→5x'],
   ['LADJ-ETH-001','ETH','LONG',500,5,10,3500,'ETH: 5x→10x'],
   ['LADJ-ETH-002','ETH','LONG',500,10,5,3500,'ETH: 10x→5x'],
   ['LADJ-WLD-001','WLD','LONG',100,5,10,3.5,'WLD: 5x→10x'],
   ['LADJ-WLD-002','WLD','SHORT',100,10,5,3.5,'WLD SHORT: 10x→5x'],
 ];
 
+// [id, token, dir, type, col, lev, entry, close, tp, sl, notes]  — BTC + WLD market orders
+const MULTI=[
+  ['BTC-MKT-L-001','BTC','LONG','MARKET',1000,10,95000,99750,null,null,'10x LONG +5% — WIN'],
+  ['BTC-MKT-L-002','BTC','LONG','MARKET',500,25,95000,96900,null,null,'25x LONG +2% — WIN'],
+  ['BTC-MKT-L-003','BTC','LONG','MARKET',500,10,95000,90250,null,null,'10x LONG -5% — LOSS'],
+  ['BTC-MKT-L-004','BTC','LONG','MARKET',500,10,95000,85500,null,null,'10x LONG — AT LIQ PRICE'],
+  ['BTC-MKT-L-005','BTC','LONG','MARKET',500,50,95000,95950,null,null,'50x LONG +1% — WIN'],
+  ['BTC-MKT-S-001','BTC','SHORT','MARKET',1000,10,95000,90250,null,null,'10x SHORT -5% (profit)'],
+  ['BTC-MKT-S-002','BTC','SHORT','MARKET',500,25,95000,93100,null,null,'25x SHORT -2% (profit)'],
+  ['BTC-MKT-S-003','BTC','SHORT','MARKET',1000,10,95000,99750,null,null,'10x SHORT +5% — LOSS'],
+  ['BTC-MKT-S-004','BTC','SHORT','MARKET',500,10,95000,104500,null,null,'10x SHORT — AT LIQ PRICE'],
+  ['WLD-MKT-L-001','WLD','LONG','MARKET',100,10,3.5,3.675,null,null,'10x LONG +5% — WIN'],
+  ['WLD-MKT-L-002','WLD','LONG','MARKET',100,5,3.5,3.85,null,null,'5x LONG +10% — WIN'],
+  ['WLD-MKT-L-003','WLD','LONG','MARKET',100,10,3.5,3.325,null,null,'10x LONG -5% — LOSS'],
+  ['WLD-MKT-L-004','WLD','LONG','MARKET',100,10,3.5,3.15,null,null,'10x LONG — AT LIQ PRICE'],
+  ['WLD-MKT-S-001','WLD','SHORT','MARKET',100,10,3.5,3.325,null,null,'10x SHORT -5% (profit)'],
+  ['WLD-MKT-S-002','WLD','SHORT','MARKET',100,5,3.5,3.15,null,null,'5x SHORT -10% (profit)'],
+  ['WLD-MKT-S-003','WLD','SHORT','MARKET',100,10,3.5,3.675,null,null,'10x SHORT +5% — LOSS'],
+  ['WLD-MKT-S-004','WLD','SHORT','MARKET',100,10,3.5,3.85,null,null,'10x SHORT — AT LIQ PRICE'],
+];
+
+// [id, token, dir, col, lev, entry, close, hours, fundRate(%/8h), notes]
+// fundRate > 0 → LONG pays, SHORT receives | fundRate < 0 → SHORT pays, LONG receives
+const FUND=[
+  ['FUND-ETH-L-001','ETH','LONG',500,5,3500,3675,8,0.01,'8h hold, low rate — small fee, still WIN'],
+  ['FUND-ETH-L-002','ETH','LONG',500,5,3500,3675,72,0.01,'72h (9 periods) — moderate fee'],
+  ['FUND-ETH-L-003','ETH','LONG',1000,10,3500,3675,168,0.01,'168h (1 week, 21 periods)'],
+  ['FUND-ETH-L-004','ETH','LONG',100,50,3500,3535,48,0.05,'High rate 50x, +1% close — fee eats profit'],
+  ['FUND-ETH-L-005','ETH','LONG',200,25,3500,3535,200,0.05,'Funding EXCEEDS profit → WIN turns LOSS'],
+  ['FUND-ETH-L-006','ETH','LONG',500,5,3500,3675,72,0,'Zero funding rate — fee = $0'],
+  ['FUND-ETH-L-007','ETH','LONG',100,100,3500,3500,800,0.01,'Flat price, 100 periods → fees drain collateral'],
+  ['FUND-ETH-L-008','ETH','LONG',500,5,3500,3675,24,-0.01,'Negative rate — LONG RECEIVES funding'],
+  ['FUND-ETH-S-001','ETH','SHORT',500,5,3500,3325,24,0.01,'Positive rate — SHORT RECEIVES funding'],
+  ['FUND-ETH-S-002','ETH','SHORT',500,5,3500,3325,24,-0.01,'Negative rate — SHORT PAYS funding'],
+  ['FUND-BTC-001','BTC','LONG',1000,10,95000,99750,168,0.01,'BTC 1-week hold'],
+  ['FUND-WLD-001','WLD','LONG',100,10,3.5,3.675,48,0.01,'WLD 48h hold'],
+];
+
+// [id, token, dir, col, lev, discountPct, rebatePct, notes]
+const REF=[
+  ['REF-ETH-L-001','ETH','LONG',500,5,10,25,'Standard: 10% trader discount, 25% referrer rebate'],
+  ['REF-ETH-L-002','ETH','LONG',1000,10,10,25,'$10k position with standard referral'],
+  ['REF-ETH-L-003','ETH','LONG',5000,5,10,25,'$25k position — large fee savings'],
+  ['REF-ETH-L-004','ETH','LONG',100,100,10,25,'100x — high leverage referral'],
+  ['REF-ETH-S-001','ETH','SHORT',500,10,10,25,'SHORT with standard referral'],
+  ['REF-BTC-001','BTC','LONG',1000,10,10,25,'BTC with standard referral'],
+  ['REF-BTC-002','BTC','SHORT',500,25,10,25,'BTC SHORT 25x with referral'],
+  ['REF-WLD-001','WLD','LONG',100,10,10,25,'WLD with standard referral'],
+  ['REF-PREM-001','ETH','LONG',1000,10,20,35,'Premium tier: 20% discount, 35% rebate'],
+  ['REF-PREM-002','BTC','LONG',2000,10,20,35,'BTC premium tier'],
+];
+
+// [id, description, tradeCount, totalPosSize, rebatePct, notes]
+const REF_CUMUL=[
+  ['REF-CUMUL-001','Same referee: 3 trades ($2500+$10000+$5000)',3,17500,25,'Total referrer reward at standard 25% rebate'],
+  ['REF-CUMUL-002','5 referees, each $5000 position',5,25000,25,'Referrer with 5 active traders'],
+  ['REF-CUMUL-003','10 referees, each $10000 position',10,100000,25,'High-volume referrer — standard tier'],
+  ['REF-CUMUL-004','Same 5 referees as CUMUL-002, premium 35% tier',5,25000,35,'Premium tier comparison vs standard'],
+];
+
 // ─────────────────────────────────────────────────────────
-// RENDERING
+// NEGATIVE TEST DATA
+// [id, category, token, dir, scenario, invalidParam, displayValue, expectedError, validRule, notes]
 // ─────────────────────────────────────────────────────────
-let rowMeta = {}; // rid → { type, dir, [extra fields] }
+const NEG=[
+  // Invalid Collateral
+  ['NEG-COL-001','Invalid Collateral','ETH','LONG','Open LONG 10x with $0 collateral','Collateral','0','REJECT: Collateral must be > 0','col > 0','Zero collateral — reject before open'],
+  ['NEG-COL-002','Invalid Collateral','ETH','LONG','Open LONG 10x with -$100 collateral','Collateral','-100','REJECT: Collateral cannot be negative','col > 0','Negative value input'],
+  ['NEG-COL-003','Invalid Collateral','ETH','LONG','Open LONG 10x with $0.001 (dust) collateral','Collateral','0.001','REJECT: Below minimum collateral ($1)','col ≥ min_collateral','Below platform minimum'],
+  ['NEG-COL-004','Invalid Collateral','ETH','SHORT','Open SHORT 1x with $999,999,999 collateral','Collateral','999999999','REJECT: Exceeds max collateral per position','col ≤ max_collateral','Overflow / stress test'],
 
-function rid(id) { return id.replace(/[^a-zA-Z0-9]/g,'_'); }
+  // Invalid Leverage
+  ['NEG-LEV-001','Invalid Leverage','ETH','LONG','Open LONG $100 with 0x leverage','Leverage','0','REJECT: Leverage must be ≥ 1x','lev ≥ 1','Zero leverage = zero position size'],
+  ['NEG-LEV-002','Invalid Leverage','ETH','LONG','Open LONG $100 with -5x leverage','Leverage','-5','REJECT: Leverage cannot be negative','lev ≥ 1','Negative leverage'],
+  ['NEG-LEV-003','Invalid Leverage','ETH','LONG','Open LONG $100 with 101x leverage','Leverage','101','REJECT: Exceeds max leverage (100x)','lev ≤ 100','Above platform maximum'],
+  ['NEG-LEV-004','Invalid Leverage','ETH','SHORT','Open SHORT $100 with 0.5x leverage','Leverage','0.5','REJECT: Minimum leverage is 1x','lev ≥ 1','Fractional leverage < 1'],
 
-function inp(val, field, r, w=78, step='any') {
-  return `<input type="number" step="${step}" value="${val}" data-rid="${r}" data-field="${field}" style="width:${w}px">`;
-}
+  // Invalid Price
+  ['NEG-PRICE-001','Invalid Price','ETH','LONG','Open LONG — Entry Price = 0','Entry Price','0','REJECT: Entry price must be > 0','entry > 0','Zero price means division by zero in pos calc'],
+  ['NEG-PRICE-002','Invalid Price','ETH','LONG','Open LONG — Entry Price = -3500','Entry Price','-3500','REJECT: Price cannot be negative','entry > 0','Negative price input'],
+  ['NEG-PRICE-003','Invalid Price','ETH','LONG','Close LONG — Close Price = 0','Close Price','0','REJECT: Close price must be > 0','close > 0','Zero close price'],
+  ['NEG-PRICE-004','Invalid Price','ETH','LONG','Limit BUY placed above current market price','Limit Price','> Market','REJECT: LONG limit must be below market price','limit < market (LONG)','Limit buy above market executes as market — invalid'],
+  ['NEG-PRICE-005','Invalid Price','ETH','SHORT','Limit SELL placed below current market price','Limit Price','< Market','REJECT: SHORT limit must be above market price','limit > market (SHORT)','Limit sell below market executes as market — invalid'],
 
-function calcCell(rid, target, val, extra='') {
-  return `<td class="calc ${extra}" data-rid="${rid}" data-target="${target}">${val}</td>`;
-}
+  // Invalid TP/SL
+  ['NEG-TPSL-001','Invalid TP/SL','ETH','LONG','LONG: TP set below entry price','TP Price','< Entry','REJECT: LONG TP must be above entry','tp > entry (LONG)','Profit target below buy price — never reachable'],
+  ['NEG-TPSL-002','Invalid TP/SL','ETH','LONG','LONG: SL set above entry price','SL Price','> Entry','REJECT: LONG SL must be below entry','sl < entry (LONG)','Stop loss above buy price — triggers immediately at loss'],
+  ['NEG-TPSL-003','Invalid TP/SL','ETH','SHORT','SHORT: TP set above entry price','TP Price','> Entry','REJECT: SHORT TP must be below entry','tp < entry (SHORT)','Profit target above sell entry — wrong direction'],
+  ['NEG-TPSL-004','Invalid TP/SL','ETH','SHORT','SHORT: SL set below entry price','SL Price','< Entry','REJECT: SHORT SL must be above entry','sl > entry (SHORT)','Stop loss below sell entry — wrong direction'],
+  ['NEG-TPSL-005','Invalid TP/SL','ETH','LONG','LONG 10x (entry=3500): SL at or below Liq Price (3150)','SL Price','≤ 3150','REJECT: SL must be above liquidation price','sl > liqPrice','Position liquidates before SL ever triggers'],
+  ['NEG-TPSL-006','Invalid TP/SL','ETH','LONG','TP price equals SL price','TP = SL','Same value','REJECT: TP and SL cannot be equal','tp ≠ sl','Contradictory orders at same level'],
+  ['NEG-TPSL-007','Invalid TP/SL','ETH','LONG','TP equals entry price (zero profit target)','TP Price','= Entry','REJECT: TP must differ from entry price','tp ≠ entry','Zero-profit TP — no gain possible'],
 
-// ── Trade table ──────────────────────────────────────────
-function tradeRow(row, hasTPSL) {
-  const [id,token,dir,type,col,lev,entry,close,tp,sl,notes] = row;
-  const r = rid(id);
-  const c = calcTrade(col,lev,entry,close,dir);
-  rowMeta[r] = { type:'trade', dir };
+  // Invalid Close %
+  ['NEG-CLP-001','Invalid Close %','ETH','LONG','Close 0% of open position','Close %','0','REJECT: Close % must be > 0','pct > 0','Cannot close zero percent'],
+  ['NEG-CLP-002','Invalid Close %','ETH','LONG','Close 101% of open position','Close %','101','REJECT: Cannot close more than 100%','pct ≤ 100','Exceeds total position size'],
+  ['NEG-CLP-003','Invalid Close %','ETH','LONG','Close -50% of open position','Close %','-50','REJECT: Close % cannot be negative','pct > 0','Negative percentage'],
 
-  const tpslCells = hasTPSL ? `
-    <td>${inp(tp||'',  'tp',  r, 68)}</td>
-    <td>${inp(sl||'',  'sl',  r, 68)}</td>` : '';
+  // Invalid Deposit
+  ['NEG-CDP-001','Invalid Deposit','ETH','LONG','Deposit $0 to open ETH LONG position','Deposit Amount','0','REJECT: Deposit amount must be > 0','deposit > 0','Zero deposit is a no-op'],
+  ['NEG-CDP-002','Invalid Deposit','ETH','LONG','Deposit -$100 to open ETH LONG position','Deposit Amount','-100','REJECT: Deposit cannot be negative','deposit > 0','Use Withdraw for removing collateral'],
+  ['NEG-CDP-003','Invalid Deposit','ETH','LONG','Deposit amount exceeds wallet balance','Deposit Amount','> Wallet Balance','REJECT: Insufficient wallet balance','deposit ≤ walletBalance','User does not have enough funds'],
 
+  // Invalid Withdraw
+  ['NEG-CDW-001','Invalid Withdraw','ETH','LONG','Withdraw $0 from ETH LONG position','Withdraw Amount','0','REJECT: Withdraw amount must be > 0','withdraw > 0','Zero withdrawal is a no-op'],
+  ['NEG-CDW-002','Invalid Withdraw','ETH','LONG','Withdraw -$100 (negative) from ETH LONG','Withdraw Amount','-100','REJECT: Withdraw cannot be negative','withdraw > 0','Negative withdrawal amount'],
+  ['NEG-CDW-003','Invalid Withdraw','ETH','LONG','Withdraw $600 from $500 collateral position','Withdraw Amount','600 (> $500 col)','REJECT: Insufficient collateral to withdraw','withdraw ≤ collateral','More than available collateral'],
+  ['NEG-CDW-004','Invalid Withdraw','ETH','LONG','Withdraw entire $500 collateral from 10x ETH LONG','Withdraw Amount','500 (= col)','REJECT: Minimum collateral must remain','withdraw < collateral','Zero collateral remaining'],
+  ['NEG-CDW-005','Invalid Withdraw','ETH','LONG','Withdraw $490 from $500 col on $5000 pos (→ 500x)','Withdraw Amount','490 (→ 500x lev)','REJECT: Would exceed max leverage (100x)','newLev ≤ 100','Only $10 left on $5000 position = 500x leverage'],
+
+  // Invalid Leverage Adjustment
+  ['NEG-LADJ-001','Invalid Lev Adj','ETH','LONG','Adjust leverage to 0x','Target Leverage','0','REJECT: Target leverage must be ≥ 1x','tgtLev ≥ 1','Zero leverage — use Close Position instead'],
+  ['NEG-LADJ-002','Invalid Lev Adj','ETH','LONG','Adjust leverage to -5x','Target Leverage','-5','REJECT: Target leverage cannot be negative','tgtLev ≥ 1','Negative target leverage'],
+  ['NEG-LADJ-003','Invalid Lev Adj','ETH','LONG','Adjust ETH LONG from 10x to 101x','Target Leverage','101','REJECT: Exceeds max leverage (100x)','tgtLev ≤ 100','Above platform maximum'],
+  ['NEG-LADJ-004','Invalid Lev Adj','ETH','LONG','Adjust ETH LONG 10x → same 10x (no change)','Target Leverage','= Current (10)','REJECT: No change — target equals current leverage','tgtLev ≠ curLev','No-op adjustment'],
+
+  // Invalid Referral
+  ['NEG-REF-001','Invalid Referral','ETH','LONG','Apply invalid/nonexistent referral code at open','Referral Code','XXXXXX','REJECT: Referral code does not exist','code must exist in registry','Typo or fake code'],
+  ['NEG-REF-002','Invalid Referral','ETH','LONG','Self-referral — trader uses their own code','Referral Code','Own Code','REJECT: Cannot use your own referral code','code.owner ≠ trader','Self-referral is prohibited'],
+  ['NEG-REF-003','Invalid Referral','ETH','LONG','Apply a second referral code (already has one)','Referral Code','2nd Code','REJECT: Referral code already applied to account','1 code per account','Cannot switch or stack referral codes'],
+  ['NEG-REF-004','Invalid Referral','ETH','LONG','Register referral code that is already taken','Code Registration','Taken Code','REJECT: Referral code already registered','code must be unique','Another user owns this code'],
+  ['NEG-REF-005','Invalid Referral','ETH','LONG','Claim referral rewards when no referee has traded','Reward Claim','$0 claimable','REJECT: No rewards available to claim','balance > 0 to claim','Nothing to claim yet'],
+
+  // Invalid Funding Fee Scenarios
+  ['NEG-FUND-001','Invalid Funding','ETH','LONG','Funding fee accumulates until collateral depleted','Holding Period','Too long (no top-up)','FORCE LIQUIDATED: Collateral insufficient for funding','netValue > 0','Gradual liquidation by funding — must top up or close'],
+  ['NEG-FUND-002','Invalid Funding','ETH','LONG','Claim funding rebate for position not open','Funding Claim','No open position','REJECT: No active position to claim funding for','position must be open','Attempting to receive funding with no position'],
+  ['NEG-FUND-003','Invalid Funding','ETH','LONG','Open position with 0 collateral to avoid funding fee','Collateral','0','REJECT: Collateral must be > 0','col > 0','Trying to exploit funding with zero collateral'],
+
+  // System & Edge Cases
+  ['NEG-SYS-001','System / Edge Case','ETH','LONG','Trade while platform is paused / circuit breaker active','Platform State','PAUSED','REJECT: Platform is currently paused','platform.active = true','Emergency pause or upgrade in progress'],
+  ['NEG-SYS-002','System / Edge Case','XYZ','LONG','Trade unsupported / unlisted token','Token','XYZ','REJECT: Token not supported on this platform','token ∈ supportedTokens','Token not whitelisted'],
+  ['NEG-SYS-003','System / Edge Case','ETH','LONG','Price oracle reports stale / failed price','Oracle State','Stale > threshold','REJECT: Price oracle unavailable or stale','oracle.freshness < maxAge','Circuit breaker for stale oracle data'],
+  ['NEG-SYS-004','System / Edge Case','ETH','LONG','Open position at price beyond max allowed deviation','Price Deviation','> max band','REJECT: Price outside allowed deviation band','|price - oracle| < maxDeviation','Prevents manipulation via extreme price inputs'],
+];
+
+// ─────────────────────────────────────────────────────────
+// POSITIVE RENDERING
+// ─────────────────────────────────────────────────────────
+let rowMeta={};
+const rid=id=>id.replace(/[^a-zA-Z0-9]/g,'_');
+const inp=(v,f,r,w=78,s='any')=>`<input type="number" step="${s}" value="${v}" data-rid="${r}" data-field="${f}" style="width:${w}px">`;
+const cCell=(r,t,v,x='')=>`<td class="calc ${x}" data-rid="${r}" data-target="${t}">${v}</td>`;
+
+function tradeRow(row,hasTPSL){
+  const[id,token,dir,type,col,lev,entry,close,tp,sl,notes]=row;
+  const r=rid(id); const c=calcTrade(col,lev,entry,close,dir);
+  rowMeta[r]={type:'trade',dir};
+  const tpslCells=hasTPSL?`<td>${inp(tp||'','tp',r,65)}</td><td>${inp(sl||'','sl',r,65)}</td>`:'';
   return `<tr data-rid="${r}">
-    <td class="id">${id}</td>
-    <td>${token}</td>
-    <td class="dir-${dir.toLowerCase()}">${dir}</td>
-    <td>${type}</td>
-    <td>${inp(col,   'col',   r, 68, 1)}</td>
-    <td>${inp(lev,   'lev',   r, 48, 1)}</td>
-    ${calcCell(r,'pos',  f2(c.pos))}
-    <td>${inp(entry, 'entry', r, 72)}</td>
-    ${calcCell(r,'tok',  f6(c.tok))}
-    ${calcCell(r,'fee',  f2(c.fee))}
-    ${calcCell(r,'caf',  f2(c.caf))}
-    ${calcCell(r,'liq',  f2(c.liq))}
+    <td class="id">${id}</td><td>${token}</td>
+    <td class="dir-${dir.toLowerCase()}">${dir}</td><td>${type}</td>
+    <td>${inp(col,'col',r,65,1)}</td><td>${inp(lev,'lev',r,45,1)}</td>
+    ${cCell(r,'pos',f2(c.pos))}
+    <td>${inp(entry,'entry',r,70)}</td>
+    ${cCell(r,'tok',f6(c.tok))}${cCell(r,'fee',f2(c.fee))}${cCell(r,'caf',f2(c.caf))}${cCell(r,'liq',f2(c.liq))}
     ${tpslCells}
-    <td>${inp(close, 'close', r, 72)}</td>
-    ${calcCell(r,'pnl', f2(c.pnl), sgn(c.pnl))}
-    ${calcCell(r,'pct', fP(c.pct),  sgn(c.pct))}
-    ${calcCell(r,'net', f2(c.net))}
+    <td>${inp(close,'close',r,70)}</td>
+    ${cCell(r,'pnl',f2(c.pnl),sgn(c.pnl))}${cCell(r,'pct',fP(c.pct),sgn(c.pct))}${cCell(r,'net',f2(c.net))}
     <td class="calc ${rc(c.res)}" data-rid="${r}" data-target="res">${c.res}</td>
     <td class="notes">${notes}</td>
   </tr>`;
 }
-
-function tradeTable(data, hasTPSL=false) {
-  const tpslTH = hasTPSL ? '<th>TP Price</th><th>SL Price</th>' : '';
+function tradeTable(data,hasTPSL=false){
+  const th=hasTPSL?'<th>TP Price</th><th>SL Price</th>':'';
   return `<div class="table-wrap"><table>
-    <thead><tr>
-      <th>Test ID</th><th>Token</th><th>Dir</th><th>Type</th>
-      <th>Collateral</th><th>Lev</th>
-      <th>Pos Size*</th><th>Entry Price</th><th>Tokens*</th>
-      <th>Fee*</th><th>Coll After Fee*</th><th>Liq Price*</th>
-      ${tpslTH}
-      <th>Close Price</th><th>PnL*</th><th>PnL%*</th><th>Net Value*</th><th>Result*</th><th>Notes</th>
+    <thead><tr><th>Test ID</th><th>Token</th><th>Dir</th><th>Type</th>
+    <th>Collateral</th><th>Lev</th><th>Pos Size*</th><th>Entry Price</th>
+    <th>Tokens*</th><th>Fee*</th><th>Coll After Fee*</th><th>Liq Price*</th>
+    ${th}<th>Close Price</th><th>PnL*</th><th>PnL%*</th><th>Net Value*</th><th>Result*</th><th>Notes</th>
     </tr></thead>
     <tbody>${data.map(r=>tradeRow(r,hasTPSL)).join('')}</tbody>
   </table></div>`;
 }
 
-// ── CDP / CDW table ──────────────────────────────────────
-function cdpRow(row, isWithdraw) {
-  const [id,token,dir,col,lev,posSize,entry,amount,notes] = row;
-  const r = rid(id);
-  rowMeta[r] = { type:'cdp', dir, isWithdraw };
-  const amt  = isWithdraw ? -amount : amount;
-  const c    = calcCDP(col, posSize, entry, amt, dir);
-  const dCls = c.dif>0?'pos':(c.dif<0?'neg':'');
-
+function cdpRow(row,isW){
+  const[id,token,dir,col,lev,posSize,entry,amount,notes]=row;
+  const r=rid(id); rowMeta[r]={type:'cdp',dir,isWithdraw:isW};
+  const c=calcCDP(col,posSize,entry,isW?-amount:amount,dir);
+  const dCls=c.dif>0?'pos':(c.dif<0?'neg-val':'');
   return `<tr data-rid="${r}">
-    <td class="id">${id}</td>
-    <td>${token}</td>
-    <td class="dir-${dir.toLowerCase()}">${dir}</td>
-    <td>${inp(col,    'col',    r, 68, 1)}</td>
-    ${calcCell(r,'curLev', fL(posSize/col))}
-    <td>${inp(posSize,'posSize', r, 80, 1)}</td>
-    <td>${inp(entry,  'entry',  r, 72)}</td>
-    ${calcCell(r,'liqB', f4(c.liqB))}
-    <td>${inp(amount, 'amount', r, 68, 1)}</td>
-    ${calcCell(r,'newC', f2(c.newC))}
-    ${calcCell(r,'newL', fL(c.newL))}
-    ${calcCell(r,'newQ', f4(c.newQ))}
-    ${calcCell(r,'dif',  f4(c.dif), dCls)}
-    <td class="notes">${notes}</td>
+    <td class="id">${id}</td><td>${token}</td><td class="dir-${dir.toLowerCase()}">${dir}</td>
+    <td>${inp(col,'col',r,65,1)}</td>${cCell(r,'curLev',fL(posSize/col))}
+    <td>${inp(posSize,'posSize',r,75,1)}</td><td>${inp(entry,'entry',r,70)}</td>
+    ${cCell(r,'liqB',f4(c.liqB))}
+    <td>${inp(amount,'amount',r,65,1)}</td>
+    ${cCell(r,'newC',f2(c.newC))}${cCell(r,'newL',fL(c.newL))}${cCell(r,'newQ',f4(c.newQ))}
+    ${cCell(r,'dif',f4(c.dif),dCls)}<td class="notes">${notes}</td>
   </tr>`;
 }
-
-function cdpTable(data, isWithdraw) {
-  const amtLbl = isWithdraw ? 'Withdraw Amt' : 'Deposit Amt';
+function cdpTable(data,isW){
+  const al=isW?'Withdraw Amt':'Deposit Amt';
   return `<div class="table-wrap"><table>
-    <thead><tr>
-      <th>Test ID</th><th>Token</th><th>Dir</th>
-      <th>Collateral</th><th>Cur Lev*</th><th>Pos Size</th><th>Entry Price</th>
-      <th>Liq BEFORE*</th><th>${amtLbl}</th>
-      <th>New Coll*</th><th>New Lev*</th><th>New Liq*</th><th>Liq Δ*</th><th>Notes</th>
+    <thead><tr><th>Test ID</th><th>Token</th><th>Dir</th>
+    <th>Collateral</th><th>Cur Lev*</th><th>Pos Size</th><th>Entry Price</th>
+    <th>Liq BEFORE*</th><th>${al}</th>
+    <th>New Coll*</th><th>New Lev*</th><th>New Liq*</th><th>Liq Δ*</th><th>Notes</th>
     </tr></thead>
-    <tbody>${data.map(r=>cdpRow(r,isWithdraw)).join('')}</tbody>
+    <tbody>${data.map(r=>cdpRow(r,isW)).join('')}</tbody>
   </table></div>`;
 }
 
-// ── CLP table ────────────────────────────────────────────
-function clpRow(row) {
-  const [id,token,dir,col,lev,posSize,entry,close,closePct,keepLev,notes] = row;
-  const r = rid(id);
-  rowMeta[r] = { type:'clp', dir };
-  const c = calcCLP(col,posSize,entry,close,closePct,keepLev,dir);
-  const klVal = keepLev ? 'YES' : 'NO';
-
+function clpRow(row){
+  const[id,token,dir,col,lev,posSize,entry,close,closePct,keepLev,notes]=row;
+  const r=rid(id); rowMeta[r]={type:'clp',dir};
+  const c=calcCLP(col,posSize,entry,close,closePct,keepLev,dir);
   return `<tr data-rid="${r}">
-    <td class="id">${id}</td>
-    <td>${token}</td>
-    <td class="dir-${dir.toLowerCase()}">${dir}</td>
-    <td>${inp(col,     'col',    r, 60, 1)}</td>
-    <td>${inp(posSize, 'posSize',r, 70, 1)}</td>
-    <td>${inp(entry,   'entry',  r, 72)}</td>
-    <td>${inp(close,   'close',  r, 72)}</td>
-    <td>${inp(closePct,'pct',    r, 50, 1)}</td>
+    <td class="id">${id}</td><td>${token}</td><td class="dir-${dir.toLowerCase()}">${dir}</td>
+    <td>${inp(col,'col',r,60,1)}</td><td>${inp(posSize,'posSize',r,70,1)}</td>
+    <td>${inp(entry,'entry',r,70)}</td><td>${inp(close,'close',r,70)}</td>
+    <td>${inp(closePct,'pct',r,50,1)}</td>
     <td><select data-rid="${r}" data-field="keepLev">
-      <option value="NO"  ${!keepLev?'selected':''}>NO</option>
+      <option value="NO" ${!keepLev?'selected':''}>NO</option>
       <option value="YES" ${keepLev?'selected':''}>YES</option>
     </select></td>
-    ${calcCell(r,'sized', f2(c.sized))}
-    ${calcCell(r,'sizer', f2(c.sizer))}
-    ${calcCell(r,'retC',  f2(c.retC))}
-    ${calcCell(r,'newC',  f2(c.newC))}
-    ${calcCell(r,'newL',  closePct===100?'—':fL(c.newL))}
-    ${calcCell(r,'pnl',   f2(c.pnl),  sgn(c.pnl))}
-    ${calcCell(r,'pnlP',  fP(c.pnlP), sgn(c.pnlP))}
+    ${cCell(r,'sized',f2(c.sized))}${cCell(r,'sizer',f2(c.sizer))}
+    ${cCell(r,'retC',f2(c.retC))}${cCell(r,'newC',f2(c.newC))}
+    ${cCell(r,'newL',closePct===100?'—':fL(c.newL))}
+    ${cCell(r,'pnl',f2(c.pnl),sgn(c.pnl))}${cCell(r,'pnlP',fP(c.pnlP),sgn(c.pnlP))}
     <td class="notes">${notes}</td>
   </tr>`;
 }
-
-function clpTable(data) {
+function clpTable(data){
   return `<div class="table-wrap"><table>
-    <thead><tr>
-      <th>Test ID</th><th>Token</th><th>Dir</th>
-      <th>Collateral</th><th>Pos Size</th><th>Entry</th><th>Close Price</th>
-      <th>Close %</th><th>Keep Lev</th>
-      <th>Size Closed*</th><th>Size Remaining*</th>
-      <th>Coll Returned*</th><th>New Coll*</th><th>New Lev*</th>
-      <th>PnL*</th><th>PnL%*</th><th>Notes</th>
+    <thead><tr><th>Test ID</th><th>Token</th><th>Dir</th>
+    <th>Collateral</th><th>Pos Size</th><th>Entry</th><th>Close Price</th>
+    <th>Close %</th><th>Keep Lev</th>
+    <th>Size Closed*</th><th>Size Remaining*</th>
+    <th>Coll Returned*</th><th>New Coll*</th><th>New Lev*</th>
+    <th>PnL*</th><th>PnL%*</th><th>Notes</th>
     </tr></thead>
     <tbody>${data.map(r=>clpRow(r)).join('')}</tbody>
   </table></div>`;
 }
 
-// ── LADJ table ───────────────────────────────────────────
-function ladjRow(row) {
-  const [id,token,dir,col,curLev,tgtLev,entry,notes] = row;
-  const r = rid(id);
-  rowMeta[r] = { type:'ladj', dir };
-  const c = calcLADJ(col,curLev,tgtLev,entry,dir);
-  const dCls = c.dif>0?'pos':(c.dif<0?'neg':'');
-
+function ladjRow(row){
+  const[id,token,dir,col,curLev,tgtLev,entry,notes]=row;
+  const r=rid(id); rowMeta[r]={type:'ladj',dir};
+  const c=calcLADJ(col,curLev,tgtLev,entry,dir);
+  const dCls=c.dif>0?'pos':(c.dif<0?'neg-val':'');
   return `<tr data-rid="${r}">
-    <td class="id">${id}</td>
-    <td>${token}</td>
-    <td class="dir-${dir.toLowerCase()}">${dir}</td>
-    <td>${inp(col,    'col',    r, 60, 1)}</td>
-    <td>${inp(curLev, 'curLev', r, 48, 1)}</td>
-    <td>${inp(tgtLev, 'tgtLev', r, 48, 1)}</td>
-    ${calcCell(r,'curPos', f2(c.curPos))}
-    ${calcCell(r,'tgtPos', f2(c.tgtPos))}
-    ${calcCell(r,'delta',  f2(c.delta),  sgn(c.delta))}
-    ${calcCell(r,'act',    c.act,        c.act==='INCREASE'?'pos':'neg')}
-    <td>${inp(entry,  'entry',  r, 72)}</td>
-    ${calcCell(r,'oldLiq', f4(c.oldLiq))}
-    ${calcCell(r,'newLiq', f4(c.newLiq))}
-    ${calcCell(r,'dif',    f4(c.dif), dCls)}
-    <td class="notes">${notes}</td>
+    <td class="id">${id}</td><td>${token}</td><td class="dir-${dir.toLowerCase()}">${dir}</td>
+    <td>${inp(col,'col',r,60,1)}</td>
+    <td>${inp(curLev,'curLev',r,45,1)}</td><td>${inp(tgtLev,'tgtLev',r,45,1)}</td>
+    ${cCell(r,'curPos',f2(c.curPos))}${cCell(r,'tgtPos',f2(c.tgtPos))}
+    ${cCell(r,'delta',f2(c.delta),sgn(c.delta))}
+    ${cCell(r,'act',c.act,c.act==='INCREASE'?'pos':'neg-val')}
+    <td>${inp(entry,'entry',r,70)}</td>
+    ${cCell(r,'oldLiq',f4(c.oldLiq))}${cCell(r,'newLiq',f4(c.newLiq))}
+    ${cCell(r,'dif',f4(c.dif),dCls)}<td class="notes">${notes}</td>
   </tr>`;
 }
-
-function ladjTable(data) {
+function ladjTable(data){
   return `<div class="table-wrap"><table>
-    <thead><tr>
-      <th>Test ID</th><th>Token</th><th>Dir</th>
-      <th>Collateral</th><th>Cur Lev</th><th>Target Lev</th>
-      <th>Cur Pos Size*</th><th>Target Pos Size*</th><th>Size Δ*</th><th>Action*</th>
-      <th>Entry Price</th>
-      <th>Old Liq*</th><th>New Liq*</th><th>Liq Δ*</th><th>Notes</th>
+    <thead><tr><th>Test ID</th><th>Token</th><th>Dir</th>
+    <th>Collateral</th><th>Cur Lev</th><th>Target Lev</th>
+    <th>Cur Pos*</th><th>Target Pos*</th><th>Size Δ*</th><th>Action*</th>
+    <th>Entry Price</th><th>Old Liq*</th><th>New Liq*</th><th>Liq Δ*</th><th>Notes</th>
     </tr></thead>
     <tbody>${data.map(r=>ladjRow(r)).join('')}</tbody>
   </table></div>`;
 }
 
-// ── Build page ───────────────────────────────────────────
-document.getElementById('app').innerHTML = `
-  <h2>1. ETH Market Orders</h2>
-  ${tradeTable(TRADE)}
+function fundRow(row){
+  const[id,token,dir,col,lev,entry,close,hours,fundRate,notes]=row;
+  const r=rid(id); rowMeta[r]={type:'fund',dir};
+  const c=calcFund(col,lev,entry,close,hours,fundRate,dir);
+  return `<tr data-rid="${r}">
+    <td class="id">${id}</td><td>${token}</td>
+    <td class="dir-${dir.toLowerCase()}">${dir}</td>
+    <td>${inp(col,'col',r,65,1)}</td><td>${inp(lev,'lev',r,45,1)}</td>
+    ${cCell(r,'pos',f2(c.pos))}
+    <td>${inp(entry,'entry',r,70)}</td>
+    <td>${inp(close,'close',r,70)}</td>
+    ${cCell(r,'liq',f2(c.liq))}
+    <td>${inp(hours,'hours',r,55,1)}</td>
+    <td>${inp(fundRate,'fundRate',r,55)}</td>
+    ${cCell(r,'periods',f2(c.periods))}
+    ${cCell(r,'fundFee',f2(c.fundFee))}
+    ${cCell(r,'dirLabel',c.dirLabel,c.dirLabel==='PAYS'?'neg-val':'pos')}
+    ${cCell(r,'pnl',f2(c.pnl),sgn(c.pnl))}
+    ${cCell(r,'netPnl',f2(c.netPnl),sgn(c.netPnl))}
+    ${cCell(r,'netValue',f2(c.netValue))}
+    <td class="calc ${rc(c.res)}" data-rid="${r}" data-target="res">${c.res}</td>
+    <td class="notes">${notes}</td>
+  </tr>`;
+}
+function fundTable(data){
+  return `<div class="table-wrap"><table>
+    <thead><tr><th>Test ID</th><th>Token</th><th>Dir</th>
+    <th>Collateral</th><th>Lev</th><th>Pos Size*</th>
+    <th>Entry Price</th><th>Close Price</th><th>Liq Price*</th>
+    <th>Hold Hours</th><th>Fund Rate %/8h</th><th>Periods*</th>
+    <th>Funding Fee*</th><th>Fund Dir*</th>
+    <th>Raw PnL*</th><th>Net PnL*</th><th>Net Value*</th><th>Result*</th><th>Notes</th>
+    </tr></thead>
+    <tbody>${data.map(r=>fundRow(r)).join('')}</tbody>
+  </table></div>`;
+}
 
-  <h2>2. ETH Limit Orders</h2>
-  ${tradeTable(LIMIT)}
+function refRow(row){
+  const[id,token,dir,col,lev,discPct,rebatePct,notes]=row;
+  const r=rid(id); rowMeta[r]={type:'ref',dir};
+  const c=calcRef(col,lev,discPct,rebatePct);
+  return `<tr data-rid="${r}">
+    <td class="id">${id}</td><td>${token}</td>
+    <td class="dir-${dir.toLowerCase()}">${dir}</td>
+    <td>${inp(col,'col',r,65,1)}</td><td>${inp(lev,'lev',r,45,1)}</td>
+    ${cCell(r,'pos',f2(c.pos))}
+    ${cCell(r,'baseFee',f2(c.baseFee))}
+    <td>${inp(discPct,'discPct',r,50)}</td>
+    ${cCell(r,'discFee',f2(c.discFee))}
+    ${cCell(r,'feeSaved',f2(c.feeSaved),'pos')}
+    <td>${inp(rebatePct,'rebatePct',r,50)}</td>
+    ${cCell(r,'refReward',f2(c.refReward))}
+    ${cCell(r,'cafDisc',f2(c.cafDisc))}
+    <td class="notes">${notes}</td>
+  </tr>`;
+}
+function refTable(data){
+  return `<div class="table-wrap"><table>
+    <thead><tr><th>Test ID</th><th>Token</th><th>Dir</th>
+    <th>Collateral</th><th>Lev</th><th>Pos Size*</th>
+    <th>Base Fee*</th><th>Discount %</th><th>Disc Fee*</th>
+    <th>Fee Saved*</th><th>Rebate %</th><th>Referrer Reward*</th>
+    <th>Coll After Disc Fee*</th><th>Notes</th>
+    </tr></thead>
+    <tbody>${data.map(r=>refRow(r)).join('')}</tbody>
+  </table></div>`;
+}
 
-  <h2>3. ETH Stop Orders</h2>
-  ${tradeTable(STOP)}
+function cumRefRow(row){
+  const[id,desc,tradeCount,totalPosSize,rebatePct,notes]=row;
+  const r=rid(id); rowMeta[r]={type:'cumref'};
+  const totalBaseFee=totalPosSize*FEE;
+  const totalRefReward=totalBaseFee*(rebatePct/100);
+  return `<tr data-rid="${r}">
+    <td class="id">${id}</td>
+    <td class="l" style="color:#cbd5e1;max-width:200px;white-space:normal">${desc}</td>
+    <td>${inp(tradeCount,'tradeCount',r,55,1)}</td>
+    <td>${inp(totalPosSize,'totalPosSize',r,80,1)}</td>
+    ${cCell(r,'totalBaseFee',f2(totalBaseFee))}
+    <td>${inp(rebatePct,'rebatePct',r,50)}</td>
+    ${cCell(r,'totalRefReward',f2(totalRefReward))}
+    <td class="notes">${notes}</td>
+  </tr>`;
+}
+function cumRefTable(data){
+  return `<div class="table-wrap"><table>
+    <thead><tr><th>Test ID</th><th>Description</th>
+    <th>Trade Count</th><th>Total Pos Size</th><th>Total Base Fee*</th>
+    <th>Rebate %</th><th>Total Referrer Reward*</th><th>Notes</th>
+    </tr></thead>
+    <tbody>${data.map(r=>cumRefRow(r)).join('')}</tbody>
+  </table></div>`;
+}
 
-  <h2>4. TP / SL Scenarios</h2>
-  ${tradeTable(TPSL, true)}
+// ─────────────────────────────────────────────────────────
+// NEGATIVE TEST RENDERING
+// ─────────────────────────────────────────────────────────
+function negSection(){
+  const cats=[...new Set(NEG.map(r=>r[1]))];
+  return cats.map(cat=>{
+    const rows=NEG.filter(r=>r[1]===cat);
+    const rowsHTML=rows.map(([id,_cat,token,dir,scenario,param,val,error,rule,notes])=>`
+      <tr class="neg-row">
+        <td class="id">${id}</td>
+        <td>${token}</td>
+        <td class="dir-${dir.toLowerCase()}">${dir}</td>
+        <td class="l" style="color:#cbd5e1;max-width:200px;white-space:normal">${scenario}</td>
+        <td style="color:#f97316;font-weight:bold">${param}</td>
+        <td class="invalid-cell">${val}</td>
+        <td class="l" style="max-width:240px;white-space:normal"><span class="rejected-badge">REJECTED</span> <span style="color:#fca5a5;font-size:10px">${error.replace('REJECT: ','')}</span></td>
+        <td style="color:#94a3b8;font-size:10px;text-align:left">${rule}</td>
+        <td class="notes">${notes}</td>
+      </tr>`).join('');
+    return `<h3 class="neg-h3">${cat}</h3>
+      <div class="table-wrap"><table>
+        <thead><tr>
+          <th class="neg-th">Test ID</th><th class="neg-th">Token</th><th class="neg-th">Dir</th>
+          <th class="neg-th">Scenario</th>
+          <th class="neg-th">Invalid Parameter</th><th class="neg-th">Invalid Value</th>
+          <th class="neg-th">Expected System Response</th>
+          <th class="neg-th">Validation Rule</th><th class="neg-th">Notes</th>
+        </tr></thead>
+        <tbody>${rowsHTML}</tbody>
+      </table></div>`;
+  }).join('');
+}
 
-  <h2>5. Collateral Deposit Scenarios</h2>
-  ${cdpTable(CDP, false)}
-
-  <h2>6. Collateral Withdraw Scenarios</h2>
-  ${cdpTable(CDW, true)}
-
-  <h2>7. Close Position Scenarios</h2>
-  ${clpTable(CLP)}
-
-  <h2>8. Leverage Adjustment Scenarios</h2>
-  ${ladjTable(LADJ)}
+// ─────────────────────────────────────────────────────────
+// BUILD PAGE
+// ─────────────────────────────────────────────────────────
+document.getElementById('app').innerHTML=`
+  <h2>1. ETH Market Orders</h2>${tradeTable(TRADE)}
+  <h2>2. ETH Limit Orders</h2>${tradeTable(LIMIT)}
+  <h2>3. ETH Stop Orders</h2>${tradeTable(STOP)}
+  <h2>4. TP / SL Scenarios</h2>${tradeTable(TPSL,true)}
+  <h2>5. Collateral Deposit Scenarios</h2>${cdpTable(CDP,false)}
+  <h2>6. Collateral Withdraw Scenarios</h2>${cdpTable(CDW,true)}
+  <h2>7. Close Position Scenarios</h2>${clpTable(CLP)}
+  <h2>8. Leverage Adjustment Scenarios</h2>${ladjTable(LADJ)}
+  <h2>9. BTC &amp; WLD Market Orders</h2>${tradeTable(MULTI)}
+  <h2>10. Funding Fee Scenarios</h2>
+  <p style="color:#94a3b8;font-size:11px;margin-bottom:8px">
+    Positive rate → LONG <span style="color:var(--red)">PAYS</span> / SHORT <span style="color:var(--green)">RECEIVES</span>.
+    Negative rate → SHORT <span style="color:var(--red)">PAYS</span> / LONG <span style="color:var(--green)">RECEIVES</span>.
+    Net PnL = Raw PnL ± Funding Fee. LIQUIDATED if close hits liq price OR Net Value ≤ 0.
+  </p>
+  ${fundTable(FUND)}
+  <h2>11. Referral Reward Scenarios</h2>
+  <p style="color:#94a3b8;font-size:11px;margin-bottom:8px">
+    Trader receives a fee discount on their own trade. Referrer earns a rebate from protocol revenue (% of base fee — no extra cost to trader).
+  </p>
+  <h3>Trader Discount &amp; Referrer Rebate (per trade)</h3>${refTable(REF)}
+  <h3>Cumulative Referrer Rewards (across multiple trades/referees)</h3>${cumRefTable(REF_CUMUL)}
+  <h2 class="neg-h2">12. Negative Test Cases — Validation &amp; Rejection Scenarios</h2>
+  <p style="color:#94a3b8;font-size:11px;margin-bottom:10px">
+    These tests verify that the system correctly <span class="rejected-badge">REJECTS</span>
+    invalid inputs. No calculation is expected — the platform should show an error before the transaction proceeds.
+  </p>
+  ${negSection()}
 `;
 
 // ─────────────────────────────────────────────────────────
-// REACTIVE UPDATES (event delegation)
+// REACTIVE UPDATES
 // ─────────────────────────────────────────────────────────
-function getVal(rid, field) {
-  const el = document.querySelector(`[data-rid="${rid}"][data-field="${field}"]`);
-  if (!el) return null;
-  if (el.tagName === 'SELECT') return el.value;
-  return parseFloat(el.value);
+function gv(r,f){const e=document.querySelector(`[data-rid="${r}"][data-field="${f}"]`);if(!e)return null;return e.tagName==='SELECT'?e.value:parseFloat(e.value);}
+function sc(r,t,v,x){const e=document.querySelector(`td[data-rid="${r}"][data-target="${t}"]`);if(!e)return;e.textContent=v;e.className='calc'+(x?' '+x:'');}
+
+function updTrade(r){
+  const m=rowMeta[r],col=gv(r,'col'),lev=gv(r,'lev'),entry=gv(r,'entry'),close=gv(r,'close');
+  if([col,lev,entry,close].some(isNaN))return;
+  const c=calcTrade(col,lev,entry,close,m.dir);
+  sc(r,'pos',f2(c.pos));sc(r,'tok',f6(c.tok));sc(r,'fee',f2(c.fee));sc(r,'caf',f2(c.caf));sc(r,'liq',f2(c.liq));
+  sc(r,'pnl',f2(c.pnl),sgn(c.pnl));sc(r,'pct',fP(c.pct),sgn(c.pct));sc(r,'net',f2(c.net));
+  const re=document.querySelector(`td[data-rid="${r}"][data-target="res"]`);
+  if(re){re.textContent=c.res;re.className='calc '+rc(c.res);}
+}
+function updCDP(r){
+  const m=rowMeta[r],col=gv(r,'col'),posSize=gv(r,'posSize'),entry=gv(r,'entry'),amount=gv(r,'amount');
+  if([col,posSize,entry,amount].some(isNaN))return;
+  const c=calcCDP(col,posSize,entry,m.isWithdraw?-amount:amount,m.dir);
+  sc(r,'curLev',fL(posSize/col));sc(r,'liqB',f4(c.liqB));sc(r,'newC',f2(c.newC));sc(r,'newL',fL(c.newL));
+  sc(r,'newQ',f4(c.newQ));sc(r,'dif',f4(c.dif),c.dif>0?'pos':(c.dif<0?'neg-val':''));
+}
+function updCLP(r){
+  const col=gv(r,'col'),posSize=gv(r,'posSize'),entry=gv(r,'entry'),close=gv(r,'close'),pct=gv(r,'pct');
+  const keepLev=gv(r,'keepLev')==='YES', dir=rowMeta[r].dir;
+  if([col,posSize,entry,close,pct].some(isNaN))return;
+  const c=calcCLP(col,posSize,entry,close,pct,keepLev,dir);
+  sc(r,'sized',f2(c.sized));sc(r,'sizer',f2(c.sizer));sc(r,'retC',f2(c.retC));sc(r,'newC',f2(c.newC));
+  sc(r,'newL',pct===100?'—':fL(c.newL));sc(r,'pnl',f2(c.pnl),sgn(c.pnl));sc(r,'pnlP',fP(c.pnlP),sgn(c.pnlP));
+}
+function updLADJ(r){
+  const col=gv(r,'col'),curLev=gv(r,'curLev'),tgtLev=gv(r,'tgtLev'),entry=gv(r,'entry'),dir=rowMeta[r].dir;
+  if([col,curLev,tgtLev,entry].some(isNaN))return;
+  const c=calcLADJ(col,curLev,tgtLev,entry,dir);
+  sc(r,'curPos',f2(c.curPos));sc(r,'tgtPos',f2(c.tgtPos));sc(r,'delta',f2(c.delta),sgn(c.delta));
+  sc(r,'act',c.act,c.act==='INCREASE'?'pos':'neg-val');sc(r,'oldLiq',f4(c.oldLiq));sc(r,'newLiq',f4(c.newLiq));
+  sc(r,'dif',f4(c.dif),c.dif>0?'pos':(c.dif<0?'neg-val':''));
 }
 
-function setCell(rid, target, val, extraCls) {
-  const el = document.querySelector(`td[data-rid="${rid}"][data-target="${target}"]`);
-  if (!el) return;
-  el.textContent = val;
-  el.className = 'calc' + (extraCls ? ' ' + extraCls : '');
+function updFund(r){
+  const m=rowMeta[r];
+  const col=gv(r,'col'),lev=gv(r,'lev'),entry=gv(r,'entry'),close=gv(r,'close');
+  const hours=gv(r,'hours'),fundRate=gv(r,'fundRate');
+  if([col,lev,entry,close,hours,fundRate].some(isNaN))return;
+  const c=calcFund(col,lev,entry,close,hours,fundRate,m.dir);
+  sc(r,'pos',f2(c.pos));sc(r,'liq',f2(c.liq));sc(r,'periods',f2(c.periods));
+  sc(r,'fundFee',f2(c.fundFee));
+  sc(r,'dirLabel',c.dirLabel,c.dirLabel==='PAYS'?'neg-val':'pos');
+  sc(r,'pnl',f2(c.pnl),sgn(c.pnl));sc(r,'netPnl',f2(c.netPnl),sgn(c.netPnl));sc(r,'netValue',f2(c.netValue));
+  const re=document.querySelector(`td[data-rid="${r}"][data-target="res"]`);
+  if(re){re.textContent=c.res;re.className='calc '+rc(c.res);}
+}
+function updRef(r){
+  const col=gv(r,'col'),lev=gv(r,'lev'),discPct=gv(r,'discPct'),rebatePct=gv(r,'rebatePct');
+  if([col,lev,discPct,rebatePct].some(isNaN))return;
+  const c=calcRef(col,lev,discPct,rebatePct);
+  sc(r,'pos',f2(c.pos));sc(r,'baseFee',f2(c.baseFee));sc(r,'discFee',f2(c.discFee));
+  sc(r,'feeSaved',f2(c.feeSaved),'pos');sc(r,'refReward',f2(c.refReward));sc(r,'cafDisc',f2(c.cafDisc));
+}
+function updCumRef(r){
+  const totalPosSize=gv(r,'totalPosSize'),rebatePct=gv(r,'rebatePct');
+  if([totalPosSize,rebatePct].some(isNaN))return;
+  const totalBaseFee=totalPosSize*FEE;
+  sc(r,'totalBaseFee',f2(totalBaseFee));sc(r,'totalRefReward',f2(totalBaseFee*(rebatePct/100)));
 }
 
-function updateTrade(r) {
-  const meta  = rowMeta[r];
-  const col   = getVal(r,'col'), lev = getVal(r,'lev');
-  const entry = getVal(r,'entry'), close = getVal(r,'close');
-  if ([col,lev,entry,close].some(isNaN)) return;
-  const c = calcTrade(col,lev,entry,close,meta.dir);
-  setCell(r,'pos',  f2(c.pos));
-  setCell(r,'tok',  f6(c.tok));
-  setCell(r,'fee',  f2(c.fee));
-  setCell(r,'caf',  f2(c.caf));
-  setCell(r,'liq',  f2(c.liq));
-  setCell(r,'pnl',  f2(c.pnl),  sgn(c.pnl));
-  setCell(r,'pct',  fP(c.pct),  sgn(c.pct));
-  setCell(r,'net',  f2(c.net));
-  const resEl = document.querySelector(`td[data-rid="${r}"][data-target="res"]`);
-  if (resEl) { resEl.textContent = c.res; resEl.className = 'calc ' + rc(c.res); }
-}
-
-function updateCDP(r) {
-  const meta   = rowMeta[r];
-  const col    = getVal(r,'col'), posSize = getVal(r,'posSize');
-  const entry  = getVal(r,'entry'), amount = getVal(r,'amount');
-  if ([col,posSize,entry,amount].some(isNaN)) return;
-  const amt = meta.isWithdraw ? -amount : amount;
-  const c   = calcCDP(col, posSize, entry, amt, meta.dir);
-  setCell(r,'curLev', fL(posSize/col));
-  setCell(r,'liqB',   f4(c.liqB));
-  setCell(r,'newC',   f2(c.newC));
-  setCell(r,'newL',   fL(c.newL));
-  setCell(r,'newQ',   f4(c.newQ));
-  setCell(r,'dif',    f4(c.dif), c.dif>0?'pos':(c.dif<0?'neg':''));
-}
-
-function updateCLP(r) {
-  const col    = getVal(r,'col'), posSize = getVal(r,'posSize');
-  const entry  = getVal(r,'entry'), close = getVal(r,'close');
-  const pct    = getVal(r,'pct');
-  const keepLev = getVal(r,'keepLev') === 'YES';
-  const dir    = rowMeta[r].dir;
-  if ([col,posSize,entry,close,pct].some(isNaN)) return;
-  const c = calcCLP(col,posSize,entry,close,pct,keepLev,dir);
-  setCell(r,'sized', f2(c.sized));
-  setCell(r,'sizer', f2(c.sizer));
-  setCell(r,'retC',  f2(c.retC));
-  setCell(r,'newC',  f2(c.newC));
-  setCell(r,'newL',  pct===100 ? '—' : fL(c.newL));
-  setCell(r,'pnl',   f2(c.pnl),  sgn(c.pnl));
-  setCell(r,'pnlP',  fP(c.pnlP), sgn(c.pnlP));
-}
-
-function updateLADJ(r) {
-  const col    = getVal(r,'col');
-  const curLev = getVal(r,'curLev'), tgtLev = getVal(r,'tgtLev');
-  const entry  = getVal(r,'entry');
-  const dir    = rowMeta[r].dir;
-  if ([col,curLev,tgtLev,entry].some(isNaN)) return;
-  const c = calcLADJ(col,curLev,tgtLev,entry,dir);
-  setCell(r,'curPos', f2(c.curPos));
-  setCell(r,'tgtPos', f2(c.tgtPos));
-  setCell(r,'delta',  f2(c.delta),  sgn(c.delta));
-  setCell(r,'act',    c.act,        c.act==='INCREASE'?'pos':'neg');
-  setCell(r,'oldLiq', f4(c.oldLiq));
-  setCell(r,'newLiq', f4(c.newLiq));
-  setCell(r,'dif',    f4(c.dif),    c.dif>0?'pos':(c.dif<0?'neg':''));
-}
-
-document.getElementById('app').addEventListener('input', e => {
-  const el = e.target;
-  if (!el.dataset.rid) return;
-  const r    = el.dataset.rid;
-  const meta = rowMeta[r];
-  if (!meta) return;
-  if (meta.type === 'trade') updateTrade(r);
-  else if (meta.type === 'cdp')  updateCDP(r);
-  else if (meta.type === 'clp')  updateCLP(r);
-  else if (meta.type === 'ladj') updateLADJ(r);
+document.getElementById('app').addEventListener('input',e=>{
+  const el=e.target;if(!el.dataset.rid)return;
+  const r=el.dataset.rid,m=rowMeta[r];if(!m)return;
+  if(m.type==='trade')updTrade(r);
+  else if(m.type==='cdp')updCDP(r);
+  else if(m.type==='clp')updCLP(r);
+  else if(m.type==='ladj')updLADJ(r);
+  else if(m.type==='fund')updFund(r);
+  else if(m.type==='ref')updRef(r);
+  else if(m.type==='cumref')updCumRef(r);
 });
 </script>
 </body>
